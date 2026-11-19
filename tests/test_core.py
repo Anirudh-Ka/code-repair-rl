@@ -236,5 +236,41 @@ class GrpoTests(unittest.TestCase):
         self.assertGreater(last, 0.9)
 
 
+class DpoTests(unittest.TestCase):
+    def setUp(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch not installed")
+        self.torch = torch
+
+    def test_loss_is_log2_when_policy_equals_reference(self):
+        from repair_rl.dpo import dpo_loss
+        torch = self.torch
+        c, r = torch.tensor([-3.0, -5.0]), torch.tensor([-4.0, -2.0])
+        loss, stats = dpo_loss(c, r, c, r)
+        self.assertAlmostEqual(loss.item(), 0.6931, places=3)
+        self.assertEqual(stats["margin"], 0.0)
+        self.assertEqual(stats["prefers_chosen"], 0.5)
+
+    def test_gradient_raises_chosen_and_lowers_rejected(self):
+        from repair_rl.dpo import dpo_loss
+        torch = self.torch
+        c = torch.tensor([-3.0], requires_grad=True)
+        r = torch.tensor([-3.0], requires_grad=True)
+        loss, _ = dpo_loss(c, r, c.detach(), r.detach())
+        loss.backward()
+        self.assertLess(c.grad.item(), 0)     # descending the loss raises chosen
+        self.assertGreater(r.grad.item(), 0)  # ... and lowers rejected
+
+    def test_wider_margin_means_lower_loss(self):
+        from repair_rl.dpo import dpo_loss
+        torch = self.torch
+        ref = torch.tensor([-3.0])
+        small, _ = dpo_loss(torch.tensor([-2.0]), ref, ref, ref)
+        large, _ = dpo_loss(torch.tensor([0.0]), ref, ref, ref)
+        self.assertLess(large.item(), small.item())
+
+
 if __name__ == "__main__":
     unittest.main()

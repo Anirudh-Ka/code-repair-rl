@@ -59,8 +59,9 @@ Raw outputs, per-task records and training logs are in `results/kaggle_v1/`.
 | Dataset (1,241 repair tasks from MBPP) | Built, committed in `data/processed/` |
 | GRPO loss and advantages | Built and unit-tested, including a toy task the policy must learn |
 | GRPO training and evaluation | One full run on a Kaggle T4 (above) |
-| Repeat seeds, second learning rate | Not done |
-| Supervised fine-tuning and DPO baselines | Not started |
+| Repeat seeds | Running |
+| Supervised fine-tuning baseline | Written and smoke-tested; first full run in progress |
+| DPO baseline on verifier-ranked pairs | Written and smoke-tested, not yet run in full |
 | Reward learned by inverse RL | Not started |
 
 ## The environment
@@ -146,10 +147,14 @@ src/repair_rl/
   sandbox.py    isolated test execution
   env.py        prompt, answer parsing, reward, metrics
   grpo.py       GRPO advantages and clipped loss (plain PyTorch)
+  dpo.py        DPO loss (plain PyTorch)
   modeling.py   Hugging Face model loading, sampling, log-probabilities
 scripts/
   build_dataset.py   MBPP -> repair tasks
   train_grpo.py      RL post-training with a LoRA adapter
+  train_sft.py       supervised baseline on reference fixes
+  make_pairs.py      sample fixes and pair passing with failing ones
+  train_dpo.py       preference-optimisation baseline on those pairs
   eval_model.py      solve rate overall and per bug type
 kaggle/              driver and upload script for running on Kaggle GPUs
 results/             outputs of completed runs

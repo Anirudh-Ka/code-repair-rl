@@ -149,6 +149,48 @@ def completion_logprobs(
     return token_logprobs(logits, tokens, temperature), mask
 
 
+def encode_answer(tok, task: RepairTask, answer: str) -> tuple[list[int], list[int]]:
+    """Token ids of the prompt and of `answer` as the assistant's reply, with the
+    end-of-turn marker the chat template puts after it."""
+    messages = build_messages(task)
+    prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    full = tok.apply_chat_template(
+        messages + [{"role": "assistant", "content": answer}], tokenize=False
+    )
+    if not full.startswith(prompt):
+        raise ValueError("chat template does not extend the prompt with the answer")
+    target = full[len(prompt):].rstrip("\n")
+    return (
+        tok(prompt, add_special_tokens=False).input_ids,
+        tok(target, add_special_tokens=False).input_ids,
+    )
+
+
+def collate(examples: list[tuple[list[int], list[int]]], pad_id: int, device):
+    """Right-pad (prompt, answer) pairs. Labels are -100 except on answer tokens."""
+    width = max(len(p) + len(t) for p, t in examples)
+    ids = torch.full((len(examples), width), pad_id, dtype=torch.long)
+    labels = torch.full((len(examples), width), -100, dtype=torch.long)
+    attention = torch.zeros((len(examples), width), dtype=torch.long)
+    for i, (prompt, target) in enumerate(examples):
+        n = len(prompt) + len(target)
+        ids[i, :n] = torch.tensor(prompt + target)
+        labels[i, len(prompt):n] = torch.tensor(target)
+        attention[i, :n] = 1
+    return ids.to(device), attention.to(device), labels.to(device)
+
+
+def answer_logprob(model, examples: list[tuple[list[int], list[int]]], pad_id: int) -> torch.Tensor:
+    """Total log-probability the model gives each answer, one value per example."""
+    device = next(model.parameters()).device
+    ids, attention, labels = collate(examples, pad_id, device)
+    start = min(len(prompt) for prompt, _ in examples)
+    labels = labels[:, start:]
+    real = labels != -100
+    logp = token_logprobs(logits_from(model, ids, attention, start), labels.clamp_min(0))
+    return (logp * real).sum(dim=1)
+
+
 def evaluate_policy(
     model,
     tok,
