@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "data": "/kaggle/working/repo/data/processed",
+  "out": "/kaggle/working/runs/grpo_lr1e-4",
+  "steps": 200,
+  "prompts_per_step": 8,
+  "group_size": 8,
+  "ppo_epochs": 2,
+  "minibatch": 4,
+  "gen_batch": 32,
+  "lr": 0.0001,
+  "clip_eps": 0.2,
+  "max_grad_norm": 1.0,
+  "temperature": 1.0,
+  "max_new_tokens": 384,
+  "lora_rank": 16,
+  "dtype": "float32",
+  "eval_every": 20,
+  "eval_limit": 0,
+  "workers": 4,
+  "seed": 0
+}

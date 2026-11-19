@@ -114,13 +114,30 @@ def sample(
 
 def completion_logprobs(
     model, rollout: Rollout, rows: torch.Tensor, temperature: float = 1.0
-) -> torch.Tensor:
-    """Teacher-forced log-probability of each completion token for the chosen rows."""
-    logits = model(
-        input_ids=rollout.sequences[rows], attention_mask=rollout.attention[rows]
-    ).logits
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Teacher-forced log-probability of each completion token for the chosen rows.
+
+    Returns (logp, mask), both [len(rows), L'] where L' is the longest real
+    completion among these rows. Vocabulary logits are the largest tensors in
+    the update, so they are computed only for completion positions and only as
+    far as the longest completion, never for the prompt or trailing padding.
+    """
     p = rollout.prompt_len
-    return token_logprobs(logits[:, p - 1 : -1], rollout.sequences[rows, p:], temperature)
+    mask = rollout.mask[rows]
+    length = max(int(mask.sum(dim=1).max().item()), 1)
+    mask = mask[:, :length]
+    ids = rollout.sequences[rows, : p + length]
+    attention = rollout.attention[rows, : p + length]
+    tokens = ids[:, p:]
+
+    lm = model.get_base_model() if hasattr(model, "get_base_model") else model
+    body, head = getattr(lm, "model", None), getattr(lm, "lm_head", None)
+    if body is not None and head is not None:
+        hidden = body(input_ids=ids, attention_mask=attention).last_hidden_state
+        logits = head(hidden[:, p - 1 : -1])
+    else:  # unfamiliar architecture: fall back to full logits
+        logits = model(input_ids=ids, attention_mask=attention).logits[:, p - 1 : -1]
+    return token_logprobs(logits, tokens, temperature), mask
 
 
 def evaluate_policy(

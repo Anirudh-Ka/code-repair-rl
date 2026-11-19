@@ -124,7 +124,7 @@ def main() -> None:
         if work:
             with torch.no_grad():
                 old = [
-                    completion_logprobs(model, rollout, chunk, args.temperature)
+                    completion_logprobs(model, rollout, chunk, args.temperature)[0]
                     for rollout, chunk, _ in work
                 ]
             stats: dict[str, float] = {}
@@ -132,10 +132,8 @@ def main() -> None:
                 opt.zero_grad(set_to_none=True)
                 total = 0.0
                 for (rollout, chunk, adv), old_logp in zip(work, old):
-                    new_logp = completion_logprobs(model, rollout, chunk, args.temperature)
-                    loss, stats = grpo_loss(
-                        new_logp, old_logp, rollout.mask[chunk], adv, args.clip_eps
-                    )
+                    new_logp, mask = completion_logprobs(model, rollout, chunk, args.temperature)
+                    loss, stats = grpo_loss(new_logp, old_logp, mask, adv, args.clip_eps)
                     # Weight by chunk size so the sum is the full-batch gradient.
                     weight = len(chunk) / informative
                     (loss * weight).backward()

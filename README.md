@@ -7,6 +7,50 @@ The goal is a head-to-head comparison of post-training recipes on one task and o
 model: supervised fine-tuning, preference optimisation, on-policy RL with a
 verifiable reward, and RL with a reward learned from demonstrations by inverse RL.
 
+## Results so far
+
+Qwen2.5-Coder-0.5B-Instruct with a rank-16 LoRA adapter, 200 GRPO steps (8 prompts
+x 8 samples per step), greedy decoding, 416 held-out test tasks:
+
+| Model | Test solve rate | Returned the bug unchanged | Passed only the visible test |
+|---|---|---|---|
+| Untrained | 29.1% (121/416) | 55.3% | 8.2% |
+| GRPO, learning rate 1e-4 | **62.3%** (259/416) | 15.6% | 4.1% |
+
+Training fixed 157 tasks the untrained model failed and broke 19 it had solved. The
+95% intervals are about +/-4.5 points on each rate.
+
+| Bug type | Tasks | Untrained | GRPO |
+|---|---|---|---|
+| Off-by-one constant | 171 | 26% | 65% |
+| Arithmetic operator | 97 | 25% | 43% |
+| Negated condition | 62 | 48% | 84% |
+| Comparison operator | 37 | 41% | 59% |
+| Shifted index | 31 | 10% | 77% |
+| Shortened `range` | 12 | 17% | 58% |
+| Boolean operator | 6 | 33% | 17% |
+
+What the untrained model mostly does wrong is hand the buggy program back untouched.
+RL removes most of that. The largest remaining failure is editing the wrong thing
+(80 of 157 failures), and swapped arithmetic operators improve least.
+
+Limits of this result:
+
+- **One seed.** There is no run-to-run variance estimate yet.
+- **One learning rate finished.** The 5e-5 run ran out of GPU memory at step 55 of
+  200 (validation solve rate 75% at step 40). The cause is fixed in the code, but
+  that run has not been repeated.
+- **Small validation set.** The checkpoint was chosen on 65 validation tasks, where
+  the solve rate went from 26% to 80%. The test set played no part in selection.
+- **"Solved" means the tests pass.** Each task has three tests. 184 of the 259
+  solved fixes are identical to the reference solution after formatting; the rest
+  pass by a different route and were not checked by hand.
+- **Answers got longer.** Mean answer length rose from 215 to 393 characters,
+  because the trained model often appends comments or the example test after its
+  fix. Nothing in the reward discourages that.
+
+Raw outputs, per-task records and training logs are in `results/kaggle_v1/`.
+
 ## Status
 
 | Part | State |
@@ -14,10 +58,10 @@ verifiable reward, and RL with a reward learned from demonstrations by inverse R
 | Bug-injection tool, sandboxed test runner, environment and reward | Built and unit-tested |
 | Dataset (1,241 repair tasks from MBPP) | Built, committed in `data/processed/` |
 | GRPO loss and advantages | Built and unit-tested, including a toy task the policy must learn |
-| GRPO training and evaluation scripts for a Hugging Face model | Written, **not yet run on a GPU** |
+| GRPO training and evaluation | One full run on a Kaggle T4 (above) |
+| Repeat seeds, second learning rate | Not done |
 | Supervised fine-tuning and DPO baselines | Not started |
 | Reward learned by inverse RL | Not started |
-| Results | None yet |
 
 ## The environment
 
@@ -107,6 +151,8 @@ scripts/
   build_dataset.py   MBPP -> repair tasks
   train_grpo.py      RL post-training with a LoRA adapter
   eval_model.py      solve rate overall and per bug type
+kaggle/              driver and upload script for running on Kaggle GPUs
+results/             outputs of completed runs
 ```
 
 ## Data attribution
