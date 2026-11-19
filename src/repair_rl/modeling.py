@@ -112,6 +112,21 @@ def sample(
     return Rollout(out, attention, mask, prompt_len, texts)
 
 
+def logits_from(model, ids: torch.Tensor, attention: torch.Tensor, start: int) -> torch.Tensor:
+    """Next-token logits that predict positions start, start+1, ... of `ids`.
+
+    Vocabulary logits are by far the largest tensors in training, so the output
+    head is applied only from `start` on, never to the prompt before it.
+    """
+    lm = model.get_base_model() if hasattr(model, "get_base_model") else model
+    body, head = getattr(lm, "model", None), getattr(lm, "lm_head", None)
+    if body is not None and head is not None:
+        hidden = body(input_ids=ids, attention_mask=attention).last_hidden_state
+        return head(hidden[:, start - 1 : -1])
+    # Unfamiliar architecture: fall back to full logits.
+    return model(input_ids=ids, attention_mask=attention).logits[:, start - 1 : -1]
+
+
 def completion_logprobs(
     model, rollout: Rollout, rows: torch.Tensor, temperature: float = 1.0
 ) -> tuple[torch.Tensor, torch.Tensor]:
@@ -130,13 +145,7 @@ def completion_logprobs(
     attention = rollout.attention[rows, : p + length]
     tokens = ids[:, p:]
 
-    lm = model.get_base_model() if hasattr(model, "get_base_model") else model
-    body, head = getattr(lm, "model", None), getattr(lm, "lm_head", None)
-    if body is not None and head is not None:
-        hidden = body(input_ids=ids, attention_mask=attention).last_hidden_state
-        logits = head(hidden[:, p - 1 : -1])
-    else:  # unfamiliar architecture: fall back to full logits
-        logits = model(input_ids=ids, attention_mask=attention).logits[:, p - 1 : -1]
+    logits = logits_from(model, ids, attention, p)
     return token_logprobs(logits, tokens, temperature), mask
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-"""Kaggle driver: base-model test evaluation, GRPO training for each configuration, test
-evaluation of each trained adapter. One lane of work per GPU.
+"""Kaggle driver: run each configured training job, then evaluate its adapters on
+the test split. One lane of work per GPU.
 
 Code and data come from the attached code dataset (see kaggle/push.sh). Everything
 written under /kaggle/working/runs becomes the kernel's output.
@@ -13,10 +13,16 @@ import sys
 import threading
 
 MODEL = "Qwen/Qwen2.5-Coder-0.5B-Instruct"
-# One training run per entry; with two GPUs they run side by side.
-RUNS = {"lr5e-5": ["--lr", "5e-5", "--seed", "0"], "lr1e-4": ["--lr", "1e-4", "--seed", "0"]}
-TRAIN_ARGS = ["--steps", "200", "--prompts-per-step", "8", "--group-size", "8",
-              "--minibatch", "4", "--gen-batch", "32", "--eval-every", "20", "--workers", "4"]
+# One training run per entry: name -> (script, arguments). With two GPUs the
+# runs are dealt out across them in order.
+GRPO = ["--steps", "200", "--prompts-per-step", "8", "--group-size", "8", "--lr", "1e-4",
+        "--minibatch", "2", "--gen-batch", "32", "--eval-every", "20", "--workers", "4"]
+RUNS = {
+    "sft_seed0": ("train_sft.py", ["--epochs", "3", "--lr", "1e-4", "--workers", "4", "--seed", "0"]),
+    "grpo_seed1": ("train_grpo.py", GRPO + ["--seed", "1"]),
+    "grpo_seed2": ("train_grpo.py", GRPO + ["--seed", "2"]),
+}
+EVAL_BASE = False  # the untrained model's test score is already in results/kaggle_v1
 
 W = "/kaggle/working"
 found = glob.glob("/kaggle/input/**/scripts/train_grpo.py", recursive=True)
@@ -73,18 +79,18 @@ def evaluate(tag, gpu, adapter=None):
     return run(tag, gpu, "eval_model.py", args)
 
 
-def train_and_test(name, extra, gpu):
-    out = os.path.join(runs, f"grpo_{name}")
-    ok = run(f"train_{name}", gpu, "train_grpo.py",
+def train_and_test(name, script, extra, gpu):
+    out = os.path.join(runs, name)
+    ok = run(f"train_{name}", gpu, script,
              ["--model", MODEL, "--data", os.path.join(repo, "data/processed"),
-              "--out", out] + TRAIN_ARGS + extra)
+              "--out", out] + extra)
     if not ok:
         return
     # "best" exists only if some checkpoint beat the untrained model on validation.
     for which in ("best", "last"):
         adapter = os.path.join(out, which)
         if os.path.isdir(adapter):
-            evaluate(f"test_grpo_{name}_{which}", gpu, adapter)
+            evaluate(f"test_{name}_{which}", gpu, adapter)
 
 
 def lane(gpu, jobs):
@@ -93,9 +99,12 @@ def lane(gpu, jobs):
 
 
 lanes = [[] for _ in range(gpus)]
-lanes[-1].append(lambda gpu: evaluate("test_base", gpu))
-for i, (name, extra) in enumerate(RUNS.items()):
-    lanes[i % gpus].append(lambda gpu, name=name, extra=extra: train_and_test(name, extra, gpu))
+if EVAL_BASE:
+    lanes[-1].append(lambda gpu: evaluate("test_base", gpu))
+for i, (name, (script, extra)) in enumerate(RUNS.items()):
+    lanes[i % gpus].append(
+        lambda gpu, name=name, script=script, extra=extra: train_and_test(name, script, extra, gpu)
+    )
 
 threads = [threading.Thread(target=lane, args=(g, jobs)) for g, jobs in enumerate(lanes)]
 for t in threads:
