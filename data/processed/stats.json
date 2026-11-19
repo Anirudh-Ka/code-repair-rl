@@ -1,0 +1,49 @@
+{
+  "seed": 0,
+  "problems": {
+    "few-shot": 10,
+    "ok": 771,
+    "no detectable mutant": 190,
+    "reference fails its tests": 3
+  },
+  "splits": {
+    "train": {
+      "tasks": 760,
+      "problems": 290,
+      "operators": {
+        "const": 378,
+        "binop": 151,
+        "cond": 83,
+        "compare": 66,
+        "index": 47,
+        "range": 22,
+        "boolop": 13
+      }
+    },
+    "val": {
+      "tasks": 65,
+      "problems": 65,
+      "operators": {
+        "const": 37,
+        "binop": 12,
+        "cond": 6,
+        "index": 5,
+        "compare": 4,
+        "range": 1
+      }
+    },
+    "test": {
+      "tasks": 416,
+      "problems": 416,
+      "operators": {
+        "const": 171,
+        "binop": 97,
+        "cond": 62,
+        "compare": 37,
+        "index": 31,
+        "range": 12,
+        "boolop": 6
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+"""Post-train a code LLM on the repair environment with GRPO and a LoRA adapter.
+
+Each step: sample K fixes for each of P buggy programs, run the tests on every
+fix, turn rewards into within-group advantages, and take clipped policy-gradient
+updates. The adapter with the best validation solve rate is kept.
+
+    python scripts/train_grpo.py --data data/processed --out runs/grpo
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from repair_rl.env import score_batch, summarise  # noqa: E402
+from repair_rl.grpo import group_advantages, grpo_loss  # noqa: E402
+from repair_rl.modeling import (  # noqa: E402
+    completion_logprobs, evaluate_policy, load_policy, render_prompts, sample,
+)
+from repair_rl.tasks import read_tasks  # noqa: E402
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--model", default="Qwen/Qwen2.5-Coder-0.5B-Instruct")
+    p.add_argument("--data", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--steps", type=int, default=200)
+    p.add_argument("--prompts-per-step", type=int, default=8)
+    p.add_argument("--group-size", type=int, default=8)
+    p.add_argument("--ppo-epochs", type=int, default=2)
+    p.add_argument("--minibatch", type=int, default=4)
+    p.add_argument("--lr", type=float, default=5e-5)
+    p.add_argument("--clip-eps", type=float, default=0.2)
+    p.add_argument("--max-grad-norm", type=float, default=1.0)
+    p.add_argument("--temperature", type=float, default=1.0)
+    p.add_argument("--max-new-tokens", type=int, default=384)
+    p.add_argument("--lora-rank", type=int, default=16)
+    p.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
+    p.add_argument("--eval-every", type=int, default=20)
+    p.add_argument("--eval-limit", type=int, default=0, help="0 = the whole validation split")
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--seed", type=int, default=0)
+    args = p.parse_args()
+
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    rng = random.Random(args.seed)
+
+    train = read_tasks(args.data / "train.jsonl")
+    val = read_tasks(args.data / "val.jsonl")
+    if args.eval_limit:
+        val = val[: args.eval_limit]
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "config.json").write_text(json.dumps(vars(args), indent=2, default=str) + "\n")
+    log = (args.out / "log.jsonl").open("a")
+
+    def record(row: dict) -> None:
+        log.write(json.dumps(row) + "\n")
+        log.flush()
+        print(json.dumps(row), flush=True)
+
+    model, tok = load_policy(
+        args.model, trainable=True, lora_rank=args.lora_rank, dtype=args.dtype
+    )
+    params = [q for q in model.parameters() if q.requires_grad]
+    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=0.0)
+
+    def validate(step: int) -> float:
+        metrics, _, _ = evaluate_policy(
+            model, tok, val, max_new_tokens=args.max_new_tokens, workers=args.workers
+        )
+        record({"step": step, "eval": metrics})
+        return metrics["solve_rate"]
+
+    best = validate(0)  # the untrained model: the number every later one is compared to
+
+    for step in range(1, args.steps + 1):
+        started = time.time()
+        batch = rng.sample(train, args.prompts_per_step)
+        rollout = sample(
+            model, tok, render_prompts(tok, batch),
+            k=args.group_size, temperature=args.temperature,
+            max_new_tokens=args.max_new_tokens,
+        )
+        repeated = [task for task in batch for _ in range(args.group_size)]
+        outcomes = score_batch(repeated, rollout.texts, workers=args.workers)
+
+        device = rollout.sequences.device
+        rewards = torch.tensor([o.reward for o in outcomes], device=device)
+        advantages = group_advantages(rewards.view(len(batch), args.group_size)).view(-1)
+        # Groups where every sample earned the same reward have nothing to teach.
+        rows = torch.nonzero(advantages.abs() > 1e-6).squeeze(1)
+        row = {"step": step, "rollout": summarise(outcomes), "informative": len(rows)}
+
+        if len(rows):
+            chunks = list(rows.split(args.minibatch))
+            with torch.no_grad():
+                old = [completion_logprobs(model, rollout, c, args.temperature) for c in chunks]
+            stats: dict[str, float] = {}
+            for _ in range(args.ppo_epochs):
+                opt.zero_grad(set_to_none=True)
+                total = 0.0
+                for chunk, old_logp in zip(chunks, old):
+                    new_logp = completion_logprobs(model, rollout, chunk, args.temperature)
+                    loss, stats = grpo_loss(
+                        new_logp, old_logp, rollout.mask[chunk], advantages[chunk], args.clip_eps
+                    )
+                    # Weight by chunk size so the sum is the full-batch gradient.
+                    (loss * len(chunk) / len(rows)).backward()
+                    total += loss.item() * len(chunk) / len(rows)
+                torch.nn.utils.clip_grad_norm_(params, args.max_grad_norm)
+                opt.step()
+            row.update(loss=total, **stats)
+
+        row["seconds"] = round(time.time() - started, 1)
+        record(row)
+        del rollout
+
+        if step % args.eval_every == 0 or step == args.steps:
+            solve_rate = validate(step)
+            if solve_rate > best:
+                best = solve_rate
+                model.save_pretrained(args.out / "best")
+                record({"step": step, "saved": "best", "solve_rate": best})
+
+    model.save_pretrained(args.out / "last")
+
+
+if __name__ == "__main__":
+    main()
