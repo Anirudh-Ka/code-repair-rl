@@ -38,6 +38,7 @@ def main() -> None:
     p.add_argument("--group-size", type=int, default=8)
     p.add_argument("--ppo-epochs", type=int, default=2)
     p.add_argument("--minibatch", type=int, default=4)
+    p.add_argument("--gen-batch", type=int, default=32, help="sequences per generate call")
     p.add_argument("--lr", type=float, default=5e-5)
     p.add_argument("--clip-eps", type=float, default=0.2)
     p.add_argument("--max-grad-norm", type=float, default=1.0)
@@ -87,44 +88,67 @@ def main() -> None:
     for step in range(1, args.steps + 1):
         started = time.time()
         batch = rng.sample(train, args.prompts_per_step)
-        rollout = sample(
-            model, tok, render_prompts(tok, batch),
-            k=args.group_size, temperature=args.temperature,
-            max_new_tokens=args.max_new_tokens,
-        )
-        repeated = [task for task in batch for _ in range(args.group_size)]
-        outcomes = score_batch(repeated, rollout.texts, workers=args.workers)
 
-        device = rollout.sequences.device
+        # Sample in chunks of prompts so the generation cache fits in memory.
+        per_chunk = max(1, args.gen_batch // args.group_size)
+        groups = [batch[i : i + per_chunk] for i in range(0, len(batch), per_chunk)]
+        rollouts = [
+            sample(
+                model, tok, render_prompts(tok, group),
+                k=args.group_size, temperature=args.temperature,
+                max_new_tokens=args.max_new_tokens,
+            )
+            for group in groups
+        ]
+        repeated = [task for task in batch for _ in range(args.group_size)]
+        texts = [text for rollout in rollouts for text in rollout.texts]
+        outcomes = score_batch(repeated, texts, workers=args.workers)
+
+        device = rollouts[0].sequences.device
         rewards = torch.tensor([o.reward for o in outcomes], device=device)
         advantages = group_advantages(rewards.view(len(batch), args.group_size)).view(-1)
-        # Groups where every sample earned the same reward have nothing to teach.
-        rows = torch.nonzero(advantages.abs() > 1e-6).squeeze(1)
-        row = {"step": step, "rollout": summarise(outcomes), "informative": len(rows)}
 
-        if len(rows):
-            chunks = list(rows.split(args.minibatch))
+        # One work item per minibatch: (rollout, rows within it, their advantages).
+        # Groups where every sample earned the same reward have nothing to teach.
+        work = []
+        offset = 0
+        for rollout in rollouts:
+            n = rollout.sequences.shape[0]
+            adv = advantages[offset : offset + n]
+            offset += n
+            rows = torch.nonzero(adv.abs() > 1e-6).squeeze(1)
+            work += [(rollout, chunk, adv[chunk]) for chunk in rows.split(args.minibatch) if len(chunk)]
+        informative = sum(len(chunk) for _, chunk, _ in work)
+        row = {"step": step, "rollout": summarise(outcomes), "informative": informative}
+
+        if work:
             with torch.no_grad():
-                old = [completion_logprobs(model, rollout, c, args.temperature) for c in chunks]
+                old = [
+                    completion_logprobs(model, rollout, chunk, args.temperature)
+                    for rollout, chunk, _ in work
+                ]
             stats: dict[str, float] = {}
             for _ in range(args.ppo_epochs):
                 opt.zero_grad(set_to_none=True)
                 total = 0.0
-                for chunk, old_logp in zip(chunks, old):
+                for (rollout, chunk, adv), old_logp in zip(work, old):
                     new_logp = completion_logprobs(model, rollout, chunk, args.temperature)
                     loss, stats = grpo_loss(
-                        new_logp, old_logp, rollout.mask[chunk], advantages[chunk], args.clip_eps
+                        new_logp, old_logp, rollout.mask[chunk], adv, args.clip_eps
                     )
                     # Weight by chunk size so the sum is the full-batch gradient.
-                    (loss * len(chunk) / len(rows)).backward()
-                    total += loss.item() * len(chunk) / len(rows)
+                    weight = len(chunk) / informative
+                    (loss * weight).backward()
+                    total += loss.item() * weight
                 torch.nn.utils.clip_grad_norm_(params, args.max_grad_norm)
                 opt.step()
             row.update(loss=total, **stats)
 
         row["seconds"] = round(time.time() - started, 1)
         record(row)
-        del rollout
+        del rollouts, work
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
         if step % args.eval_every == 0 or step == args.steps:
             solve_rate = validate(step)
