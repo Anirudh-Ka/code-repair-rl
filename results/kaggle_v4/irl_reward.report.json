@@ -1,0 +1,27 @@
+{
+  "tasks": 760,
+  "answers": 6080,
+  "weights": {
+    "has_code_block": 0.008,
+    "valid_program": 0.067,
+    "unchanged": -0.224,
+    "visible_pass": 1.126,
+    "one_line_edit": 1.138,
+    "changed_lines": -0.39,
+    "size_change": -0.313,
+    "extra_text": -0.69
+  },
+  "expert_feature_means": {
+    "has_code_block": 1.0,
+    "valid_program": 1.0,
+    "unchanged": 0.0,
+    "visible_pass": 1.0,
+    "one_line_edit": 1.0,
+    "changed_lines": 0.693,
+    "size_change": 0.006,
+    "extra_text": 0.0
+  },
+  "sample_solve_rate": 0.23273026315789475,
+  "auc_solved_vs_unsolved": 0.876174277284795,
+  "top_reward_answer_solved_rate": 0.4381578947368421
+}
