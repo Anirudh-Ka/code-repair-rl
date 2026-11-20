@@ -1,92 +1,148 @@
 # code-repair-rl
 
-Post-training a small code LLM with reinforcement learning to fix bugs, where the
-reward is whether the fixed program passes its unit tests.
+Post-training a small code LLM to fix bugs, comparing four ways of teaching it:
+supervised fine-tuning, preference optimisation (DPO), reinforcement learning
+with a reward from running unit tests, and reinforcement learning with a reward
+learned from demonstrations by inverse RL.
 
-The goal is a head-to-head comparison of post-training recipes on one task and one
-model: supervised fine-tuning, preference optimisation, on-policy RL with a
-verifiable reward, and RL with a reward learned from demonstrations by inverse RL.
+Everything runs on one model (Qwen2.5-Coder-0.5B-Instruct with a rank-16 LoRA
+adapter), one task (repair a Python function containing one injected bug) and
+free Kaggle T4 GPUs.
 
-## Results so far
+## Results
 
-Qwen2.5-Coder-0.5B-Instruct with a rank-16 LoRA adapter, greedy decoding, 416
-held-out test tasks. Each trained model is the checkpoint with the best solve rate
-on the 65 validation tasks. Multi-seed rows give the mean, then each seed.
+416 held-out test tasks, greedy decoding, one attempt per task. Multi-seed rows
+give the mean, then each seed.
 
-| Method | Seeds | Test solve rate | Bug returned unchanged | Passed only the visible test |
+| Method | What it learns from | Seeds | Test solve rate | Bug returned unchanged |
 |---|---|---|---|---|
-| Untrained | 1 | 29.1% | 55.3% | 8.2% |
-| Supervised fine-tuning | 3 | **71.2%** (67.8, 72.8, 72.8) | 10.3% | 3.0% |
-| DPO, verifier-ranked pairs | 1 | 45.9% | 1.4% | 7.9% |
-| GRPO, test reward | 3 | 65.5% (62.3, 66.6, 67.8) | 12.9% | 4.2% |
+| Untrained | | 1 | 29.1% | 55.3% |
+| Supervised fine-tuning | the correct fix for every task | 3 | **71.2%** (67.8, 72.8, 72.8) | 10.3% |
+| GRPO, test reward | pass or fail on hidden tests | 3 | 65.5% (62.3, 66.6, 67.8) | 12.9% |
+| GRPO, IRL-learned reward | a reward fitted to the correct fixes; no hidden tests | 2 | 50.5% (45.2, 55.8) | 27.6% |
+| DPO, verifier-ranked pairs | passing vs failing sampled answers | 1 | 45.9% | 1.4% |
 
-**Supervised fine-tuning on the reference fixes is best, and RL from the test
-reward comes within about six points of it without ever seeing a correct
-answer.** The supervised model is shown the reference fix for every training
-task. The RL model only learns whether its own attempts passed. With three seeds
-each (standard deviation 2.9 points for both) the gap is suggestive, not
-established: the best RL seed equals the worst supervised seed.
+What the numbers say:
 
-Cost favours supervised training too: about 10 minutes on a T4 against 2 to 3
-hours per GRPO run, almost all of it sampling and running tests.
+1. **Supervised fine-tuning is best.** It is also cheapest: about 10 minutes on a
+   T4, against 2 to 3 hours per GRPO run.
+2. **RL from the test reward comes within about six points of it** without ever
+   being shown a correct answer; it only learns whether its own attempts passed.
+   With three seeds each (standard deviation 2.9 points for both) the gap is
+   suggestive, not established: the best RL seed equals the worst supervised seed.
+3. **A reward learned by inverse RL recovers part of that gain with no test
+   execution on hidden tests at all**: 50.5% against 29.1% untrained. It is
+   clearly weaker and less stable than the true reward (see below).
+4. **DPO, as run here, is well behind.** One untuned run; treat it as a first
+   attempt, not as DPO's ceiling.
 
-DPO is well behind both. It was trained once, on 737 pairs of a passing and a
-failing answer sampled from the untrained model, with untuned settings. Its
-validation solve rate peaked after one epoch and fell in the second, and its
-answers grew to a mean of 907 characters against about 210 for the other methods,
-so the model drifted from the task rather than converging. It stopped returning
-the bug unchanged almost entirely (1.4%) but only 29% of its solved fixes match
-the reference. Treat this row as a first attempt, not as DPO's ceiling.
+The untrained model's main failure is handing the buggy program back untouched.
+Every method reduces that.
 
-| Bug type | Tasks | Untrained | Supervised fine-tuning | DPO, verifier-ranked pairs | GRPO, test reward |
-|---|---|---|---|---|---|
-| Off-by-one constant | 171 | 26% | 69% | 43% | 67% |
-| Arithmetic operator | 97 | 25% | 66% | 49% | 54% |
-| Negated condition | 62 | 48% | 82% | 44% | 82% |
-| Comparison operator | 37 | 41% | 65% | 51% | 59% |
-| Shifted index | 31 | 10% | 88% | 52% | 73% |
-| Shortened `range` | 12 | 17% | 75% | 33% | 67% |
-| Boolean operator | 6 | 33% | 44% | 50% | 28% |
+### By bug type
 
-What the untrained model mostly does wrong is hand the buggy program back
-untouched. Every method removes most of that. GRPO matches supervised training on
-off-by-one constants and negated conditions and trails it most on arithmetic
-operators and shifted indices.
+| Bug type | Tasks | Untrained | Supervised | GRPO, test reward | GRPO, IRL reward | DPO |
+|---|---|---|---|---|---|---|
+| Off-by-one constant | 171 | 26% | 69% | 67% | 49% | 43% |
+| Arithmetic operator | 97 | 25% | 66% | 54% | 45% | 49% |
+| Negated condition | 62 | 48% | 82% | 82% | 60% | 44% |
+| Comparison operator | 37 | 41% | 65% | 59% | 46% | 51% |
+| Shifted index | 31 | 10% | 88% | 73% | 77% | 52% |
+| Shortened `range` | 12 | 17% | 75% | 67% | 46% | 33% |
+| Boolean operator | 6 | 33% | 44% | 28% | 0% | 50% |
 
-Limits of these results:
+GRPO with the test reward matches supervised training on off-by-one constants and
+negated conditions and trails it most on arithmetic operators and shifted indices.
 
-- **Few seeds.** Three each for supervised fine-tuning and GRPO, one for DPO.
-- **Small validation set.** Checkpoints were chosen on 65 tasks, where solve rates
-  move by several points between evaluations. The test set played no part in
-  selection.
+### The reward learned by inverse RL
+
+The test reward needs hidden tests for every training task. The IRL experiment
+asks how far RL gets without them, given only demonstrations of good fixes.
+
+- **Demonstrations:** the reference fix for each of the 760 training tasks.
+- **Model:** maximum-entropy IRL with a linear reward over eight features of an
+  answer. Each feature uses only what the policy itself can see, the buggy program
+  and the one visible test. The partition function is estimated from eight answers
+  per task sampled from the untrained model. Test outcomes are not used in the fit.
+- **RL:** the same GRPO setup, with the learned reward in place of the tests. The
+  final adapter is reported, because choosing a checkpoint by validation tests
+  would bring the verifier back in.
+
+Fitted weights on standardised features:
+
+| Feature | Weight |
+|---|---|
+| Differs from the buggy program on exactly one line | +1.14 |
+| Passes the visible test | +1.13 |
+| Still a valid program defining the task's functions | +0.07 |
+| Has a complete code block | +0.01 |
+| Identical to the buggy program | -0.22 |
+| Relative change in program length | -0.31 |
+| Number of changed lines (log) | -0.39 |
+| Text outside the code block (log) | -0.69 |
+
+The reward reads as "make a one-line change that passes the test you were shown,
+and say nothing else". Checked against the hidden tests afterwards, it ranks a
+passing sampled answer above a failing one 88% of the time (AUC 0.88).
+
+What happened when training on it:
+
+- **It works, but less well.** 45.2% and 55.8% on the test set, against 62 to 68%
+  with the true reward.
+- **It is unstable late in training.** Validation solve rate peaked near 70% around
+  steps 120 to 140 in seed 0 and then fell to 57%; that seed's final model returns
+  the bug unchanged on 41.6% of test tasks. With the true reward, every seed had
+  its best validation score in the last 40 steps. During training, the share of
+  sampled answers that pass all tests levelled off at 55 to 60% under the learned
+  reward, against about 70% under the true one.
+- **No sign of gaming the visible test.** The share of answers that pass only the
+  visible test stays near the untrained level (7.5% against 8.2%), and 91% of the
+  solved fixes are identical to the reference, the reward's preference for
+  one-line edits at work.
+
+This is plain MaxEnt IRL with hand-built features. A nonparametric Bayesian
+treatment, with a Dirichlet-process prior over several reward functions to
+separate demonstrators with different styles, is the natural extension and is
+not implemented here.
+
+### DPO
+
+DPO was trained on 737 pairs, each a passing and a well-formed failing answer
+sampled from the untrained model for the same task. Its validation solve rate
+peaked after one epoch and fell in the second. Its answers grew to a mean of 907
+characters against about 210 for the other methods, and only 29% of its solved
+fixes match the reference, so the model drifted from the task rather than
+converging on it.
+
+### Limits
+
+- **Few seeds.** Three each for supervised fine-tuning and GRPO, two for the IRL
+  reward, one for DPO.
+- **Small validation set.** Checkpoints for the supervised, DPO and test-reward
+  runs were chosen on 65 validation tasks, where solve rates move by several
+  points between evaluations. The test set played no part in selection. The IRL
+  rows use the final checkpoint, which makes that comparison slightly unfavourable
+  to them.
 - **"Solved" means the tests pass.** Each task has three tests. The share of
   solved fixes identical to the reference after formatting is 96% for supervised
-  fine-tuning, 79% for GRPO and 29% for DPO. The rest pass by a different route
-  and were not checked by hand.
-- **One RL seed drifted to longer answers.** GRPO seed 0 learned to append comments
-  or the example test after its fix (mean answer 393 characters). Seeds 1 and 2
-  did not (about 207). Nothing in the reward discourages the extra text.
+  fine-tuning, 91% for the IRL reward, 79% for the test reward and 29% for DPO.
+  The rest pass by a different route and were not checked by hand.
+- **The demonstrations are the supervised targets.** The IRL reward is fitted to
+  the same reference fixes that supervised fine-tuning trains on, so this
+  experiment shows what a learned reward can carry, not a way to avoid needing
+  demonstrations.
+- **One test-reward seed drifted to longer answers.** Seed 0 learned to append
+  comments or the example test after its fix (mean answer 393 characters); seeds 1
+  and 2 did not (about 207). Nothing in the test reward discourages extra text.
 - **Hyperparameters were not tuned** for any method. GRPO and supervised training
-  used learning rate 1e-4; a GRPO run at 5e-5 stopped at step 55 of 200 when it ran
-  out of GPU memory and was not repeated. DPO used 5e-5 and beta 0.1.
-- **Minibatch size differs between GRPO seeds.** Seed 0 used minibatches of 4 and
-  seeds 1 and 2 used 2. Gradients are accumulated over the full batch either way,
-  so the update is the same up to floating-point rounding.
+  used learning rate 1e-4; DPO used 5e-5 and beta 0.1.
+- **One small model, one synthetic bug distribution.** Bugs are single-point
+  mutations of short MBPP solutions. Nothing here shows the ordering of methods
+  would hold for a larger model or for real-world bugs.
 
-Raw outputs, per-task records and training logs are in `results/`. The tables
-above are produced by `python -I scripts/summarise_results.py`.
-
-## Status
-
-| Part | State |
-|---|---|
-| Bug-injection tool, sandboxed test runner, environment and reward | Built and unit-tested |
-| Dataset (1,241 repair tasks from MBPP) | Built, committed in `data/processed/` |
-| GRPO loss and advantages | Built and unit-tested, including a toy task the policy must learn |
-| GRPO training and evaluation | Three seeds run (above) |
-| Supervised fine-tuning baseline | Three seeds run (above) |
-| DPO baseline on verifier-ranked pairs | One untuned run (above) |
-| Reward learned by inverse RL | Written and unit-tested; first training runs in progress |
+Raw outputs, per-task records, training logs and the fitted reward are in
+`results/`. The numbers in the tables above come from
+`python -I scripts/summarise_results.py`.
 
 ## The environment
 
@@ -157,11 +213,31 @@ python -I scripts/build_dataset.py --mbpp data/raw/mbpp.jsonl --out data/process
 Training and evaluation need `torch`, `transformers` and `peft`, and a GPU:
 
 ```bash
+# untrained model
 python scripts/eval_model.py --tasks data/processed/test.jsonl --out runs/base_test.json
+
+# RL with the test reward, then evaluate the adapter
 python scripts/train_grpo.py --data data/processed --out runs/grpo
 python scripts/eval_model.py --tasks data/processed/test.jsonl \
   --adapter runs/grpo/best --out runs/grpo_test.json
+
+# supervised baseline
+python scripts/train_sft.py --data data/processed --out runs/sft
+
+# DPO baseline
+python scripts/make_pairs.py --data data/processed --out runs/pairs.jsonl
+python scripts/train_dpo.py --data data/processed --pairs runs/pairs.jsonl --out runs/dpo
+
+# RL with the IRL-learned reward
+python scripts/sample_answers.py --data data/processed --out runs/samples.jsonl
+python scripts/fit_irl.py --data data/processed --samples runs/samples.jsonl \
+  --out runs/irl_reward.json
+python scripts/train_grpo.py --data data/processed --out runs/grpo_irl \
+  --reward-model runs/irl_reward.json
 ```
+
+`kaggle/kernel/run.py` is the driver that ran these on Kaggle; the runs behind
+the tables used the settings recorded in `results/*/config_*.json`.
 
 ## Layout
 
