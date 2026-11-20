@@ -1,0 +1,12 @@
+{"pairs": 737, "reference_prefers_chosen": 0.576662143826323}
+{"epoch": 0, "eval": {"n": 65, "solve_rate": 0.26153846153846155, "mean_reward": 0.33384615384615385, "format_rate": 1.0, "parse_rate": 1.0, "unchanged_rate": 0.5846153846153846, "overfit_visible_rate": 0.046153846153846156}}
+{"epoch": 1, "batches": 368, "loss": 0.567409660825354, "margin": 13.37541389465332, "prefers_chosen": 1.0, "seconds": 173.5}
+{"epoch": 0.5, "eval": {"n": 65, "solve_rate": 0.4153846153846154, "mean_reward": 0.4676923076923077, "format_rate": 1.0, "parse_rate": 1.0, "unchanged_rate": 0.0, "overfit_visible_rate": 0.06153846153846154}}
+{"epoch": 0.5, "saved": "best", "solve_rate": 0.4153846153846154}
+{"epoch": 1, "batches": 737, "loss": 0.4993002231570774, "margin": 28.319381713867188, "prefers_chosen": 0.0, "seconds": 440.3}
+{"epoch": 1.0, "eval": {"n": 65, "solve_rate": 0.5384615384615384, "mean_reward": 0.5800000000000001, "format_rate": 0.9692307692307692, "parse_rate": 0.9538461538461539, "unchanged_rate": 0.0, "overfit_visible_rate": 0.06153846153846154}}
+{"epoch": 1.0, "saved": "best", "solve_rate": 0.5384615384615384}
+{"epoch": 2, "batches": 368, "loss": 0.1825253322725707, "margin": 48.796390533447266, "prefers_chosen": 1.0, "seconds": 174.3}
+{"epoch": 1.5, "eval": {"n": 65, "solve_rate": 0.47692307692307695, "mean_reward": 0.5261538461538462, "format_rate": 0.9846153846153847, "parse_rate": 0.9846153846153847, "unchanged_rate": 0.0, "overfit_visible_rate": 0.1076923076923077}}
+{"epoch": 2, "batches": 737, "loss": 0.15975273186682742, "margin": 112.20604705810547, "prefers_chosen": 1.0, "seconds": 446.0}
+{"epoch": 2.0, "eval": {"n": 65, "solve_rate": 0.36923076923076925, "mean_reward": 0.4307692307692308, "format_rate": 1.0, "parse_rate": 1.0, "unchanged_rate": 0.0, "overfit_visible_rate": 0.06153846153846154}}

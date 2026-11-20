@@ -1,0 +1,8 @@
+{
+  "tasks": 760,
+  "samples_per_task": 8,
+  "pairs": 737,
+  "tasks_with_a_pair": 448,
+  "tasks_with_any_solved_sample": 462,
+  "sample_solve_rate": 0.23273026315789475
+}

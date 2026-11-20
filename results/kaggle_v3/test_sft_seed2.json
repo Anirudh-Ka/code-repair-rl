@@ -1,43 +1,43 @@
 {
   "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
-  "adapter": "/kaggle/working/runs/sft_seed0/last",
+  "adapter": "/kaggle/working/runs/sft_seed2/best",
   "tasks": "/kaggle/working/repo/data/processed/test.jsonl",
   "metrics": {
     "n": 416,
-    "solve_rate": 0.6947115384615384,
-    "mean_reward": 0.7242788461538462,
+    "solve_rate": 0.7283653846153846,
+    "mean_reward": 0.7548076923076923,
     "format_rate": 0.9975961538461539,
     "parse_rate": 0.9927884615384616,
-    "unchanged_rate": 0.08653846153846154,
-    "overfit_visible_rate": 0.028846153846153848,
+    "unchanged_rate": 0.0889423076923077,
+    "overfit_visible_rate": 0.02403846153846154,
     "solve_rate_by_operator": {
       "binop": {
         "n": 97,
-        "solve_rate": 0.6391752577319587
+        "solve_rate": 0.6597938144329897
       },
       "boolop": {
         "n": 6,
-        "solve_rate": 0.5
+        "solve_rate": 0.3333333333333333
       },
       "compare": {
         "n": 37,
-        "solve_rate": 0.6486486486486487
+        "solve_rate": 0.6216216216216216
       },
       "cond": {
         "n": 62,
-        "solve_rate": 0.8064516129032258
+        "solve_rate": 0.8387096774193549
       },
       "const": {
         "n": 171,
-        "solve_rate": 0.6842105263157895
+        "solve_rate": 0.7251461988304093
       },
       "index": {
         "n": 31,
-        "solve_rate": 0.8064516129032258
+        "solve_rate": 0.9032258064516129
       },
       "range": {
         "n": 12,
-        "solve_rate": 0.6666666666666666
+        "solve_rate": 0.8333333333333334
       }
     }
   },
@@ -115,12 +115,12 @@
     {
       "task_id": "20-0",
       "mutation": "const:flip-bool",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
-      "overfit_visible": true,
+      "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef is_woodall(x):\n    if x % 2 == 0:\n        return True\n    if x == 1:\n        return False\n    x = x + 1\n    p = 0\n    while x % 2 == 0:\n        x = x / 2\n        p = p + 1\n        if p == x:\n            return True\n    return False\n```"
+      "completion": "```python\ndef is_woodall(x):\n    if x % 2 == 0:\n        return False\n    if x == 1:\n        return True\n    x = x + 1\n    p = 0\n    while x % 2 == 0:\n        x = x / 2\n        p = p + 1\n        if p == x:\n            return True\n    return False\n```"
     },
     {
       "task_id": "21-0",
@@ -170,7 +170,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef find_Product(arr, n):\n    arr.sort()\n    prod = 1\n    for i in range(0, n, 1):\n        if arr[i] != arr[i + 1]:\n            prod = prod * arr[i]\n    return prod\n```"
+      "completion": "```python\ndef find_Product(arr, n):\n    arr.sort()\n    prod = 1\n    for i in range(0, n, 1):\n        if arr[i] != arr[i]:\n            prod = prod * arr[i]\n    return prod\n```"
     },
     {
       "task_id": "26-0",
@@ -205,12 +205,12 @@
     {
       "task_id": "30-0",
       "mutation": "cond:negate",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef check_Equality(s):\n    return ord(s[0]) == ord(s[len(s) - 1])\n\ndef count_Substring_With_Equal_Ends(s):\n    result = 0\n    n = len(s)\n    for i in range(n):\n        for j in range(i + 1, n):\n            if check_Equality(s[i:j]):\n                result += 1\n    return result\n```"
+      "completion": "```python\ndef check_Equality(s):\n    return ord(s[0]) == ord(s[len(s) - 1])\n\ndef count_Substring_With_Equal_Ends(s):\n    result = 0\n    n = len(s)\n    for i in range(n):\n        for j in range(1, n - i + 1):\n            if check_Equality(s[i:i + j]):\n                result += 1\n    return result\n```"
     },
     {
       "task_id": "31-0",
@@ -230,17 +230,17 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef max_Prime_Factors(n):\n    maxPrime = -1\n    while n % 2 == 0:\n        maxPrime = 2\n        n >>= 1\n    for i in range(3, int(math.sqrt(n)) + 1, 2):\n        while n % i == 0:\n            maxPrime = i\n            n = n / i\n    if n > 1:\n        maxPrime = n\n    return int(maxPrime)\n```"
+      "completion": "```python\nimport math\n\ndef max_Prime_Factors(n):\n    maxPrime = -1\n    while n % 2 == 0:\n        maxPrime = 2\n        n >>= 1\n    for i in range(3, int(math.sqrt(n)) + 1, 2):\n        while n % i == 0:\n            maxPrime = i\n            n = n / i\n    if n > 2:\n        maxPrime = n\n    return int(maxPrime)\n```"
     },
     {
       "task_id": "33-0",
       "mutation": "const:-1",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef decimal_To_Binary(N):\n    B_Number = 0\n    cnt = 0\n    while N != 0:\n        rem = N % 2\n        c = pow(10, cnt)\n        B_Number += rem * c\n        N //= 2\n        cnt += 1\n    return B_Number\n```"
+      "completion": "```python\ndef decimal_To_Binary(N):\n    B_Number = 0\n    cnt = 0\n    while N != 0:\n        rem = N % 2\n        c = pow(2, cnt)\n        B_Number += rem * c\n        N //= 2\n        cnt += 1\n    return B_Number\n```"
     },
     {
       "task_id": "34-0",
@@ -297,10 +297,10 @@
       "mutation": "const:-1",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport heapq\nfrom collections import Counter\n\ndef rearange_string(S):\n    ctr = Counter(S)\n    heap = [(-value, key) for key, value in ctr.items()]\n    heapq.heapify(heap)\n    if -heap[0][0] * 2 > len(S) + 1:\n        return ''\n    ans = []\n    while len(heap) >= 2:\n        nct1, char1 = heapq.heappop(heap)\n        nct2, char2 = heapq.heappop(heap)\n        ans.extend([char1, char2])\n        if nct1 - 1:\n            heapq.heappush(heap, (nct1 - 1, char1))\n        if nct2 - 1:\n            heapq.heappush(heap, (nct2 - 1, char2))\n    return ''.join(ans) + (heap[0][1] if heap else '')\n```"
+      "completion": "```python\nimport heapq\nfrom collections import Counter\n\ndef rearange_string(S):\n    ctr = Counter(S)\n    heap = [(-value, key) for key, value in ctr.items()]\n    heapq.heapify(heap)\n    if -heap[0][0] * 2 > len(S) + 1:\n        return ''\n    ans = []\n    while len(heap) >= 1:\n        nct1, char1 = heapq.heappop(heap)\n        nct2, char2 = heapq.heappop(heap)\n        ans.extend([char1, char2])\n        if nct1 + 1:\n            heapq.heappush(heap, (nct1 + 1, char1))\n        if nct2 + 1:\n            heapq.heappush(heap, (nct2 + 1, char2))\n    return ''.join(ans) + (heap[0][1] if heap else '')\n```"
     },
     {
       "task_id": "41-0",
@@ -367,10 +367,10 @@
       "mutation": "binop:Add->Sub",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef compute_Last_Digit(A, B):\n    variable = 1\n    if A == B:\n        return 1\n    elif B - A >= 10:\n        return 0\n    else:\n        for i in range(A - 1, B + 1):\n            variable = variable * (i % 10) % 10\n        return variable % 10\n```"
+      "completion": "```python\ndef compute_Last_Digit(A, B):\n    variable = 1\n    if A == B:\n        return 1\n    elif B - A >= 5:\n        return 0\n    else:\n        for i in range(A - 1, B + 1):\n            variable = variable * (i % 10) % 10\n        return variable % 10\n```"
     },
     {
       "task_id": "48-0",
@@ -380,7 +380,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef odd_bit_set_number(n):\n    count = 0\n    res = 0\n    temp = n\n    while temp > 0:\n        if count % 2 == 1:\n            res |= 1 << count\n        count += 1\n        temp >>= 1\n    return n | res\n```"
+      "completion": "```python\ndef odd_bit_set_number(n):\n    count = 0\n    res = 0\n    temp = n\n    while temp > 0:\n        if count % 2 == 1:\n            res |= 2 << count\n        count += 1\n        temp >>= 1\n    return n | res\n```"
     },
     {
       "task_id": "49-0",
@@ -435,12 +435,12 @@
     {
       "task_id": "55-0",
       "mutation": "binop:Sub->Add",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef tn_gp(a, n, r):\n    tn = a * math.pow(r, n - 1)\n    return tn\n```"
+      "completion": "```python\nimport math\n\ndef tn_gp(a, n, r):\n    tn = a * math.pow(r, n)\n    return tn\n```"
     },
     {
       "task_id": "56-0",
@@ -465,12 +465,12 @@
     {
       "task_id": "58-0",
       "mutation": "const:+1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef opposite_Signs(x, y):\n    return x ^ y == 0\n```"
+      "completion": "```python\ndef opposite_Signs(x, y):\n    return x ^ y < 0\n```"
     },
     {
       "task_id": "59-0",
@@ -480,17 +480,17 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef is_octagonal(n):\n    return 2 * n * n - (n)\n```"
+      "completion": "```python\ndef is_octagonal(n):\n    return 7 * n * n - 5 * n\n```"
     },
     {
       "task_id": "60-0",
       "mutation": "index:+1",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef max_len_sub(arr, n):\n    mls = []\n    max = 0\n    for i in range(n):\n        mls.append(1)\n    for i in range(n):\n        for j in range(i):\n            if abs(arr[i] - arr[j]) == 1 and mls[i] < mls[j] + 1:\n                mls[i + 1] = mls[j] + 1\n    for i in range(n):\n        if max < mls[i]:\n            max = mls[i]\n    return max\n```"
+      "completion": "```python\ndef max_len_sub(arr, n):\n    mls = []\n    max = 0\n    for i in range(n):\n        mls.append(1)\n    for i in range(n):\n        for j in range(i):\n            if abs(arr[i] - arr[j]) <= 1 and mls[i] < mls[j] + 1:\n                mls[i + 1] = mls[j] + 1\n    for i in range(n):\n        if max < mls[i]:\n            max = mls[i]\n    return max\n```"
     },
     {
       "task_id": "61-0",
@@ -580,7 +580,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef find_equal_tuple(Input, k):\n    flag = 1\n    for tuple in Input:\n        if len(tuple) != k:\n            flag = 0\n            break\n    return flag\n\ndef get_equal(Input, k):\n    if find_equal_tuple(Input, k) == 0:\n        return 'All tuples do not have same length'\n    else:\n        return 'All tuples have same length'\n```"
+      "completion": "```python\ndef find_equal_tuple(Input, k):\n    flag = 1\n    for tuple in Input:\n        if len(tuple) != k:\n            flag = 0\n            break\n    return flag\n\ndef get_equal(Input, k):\n    if find_equal_tuple(Input, k) == 1:\n        return 'All tuples have same length'\n    else:\n        return 'All tuples do not have same length'\n```"
     },
     {
       "task_id": "71-0",
@@ -625,12 +625,12 @@
     {
       "task_id": "76-0",
       "mutation": "const:-1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef count_Squares(m, n):\n    if n < m:\n        temp = m\n        m = n\n        n = temp\n    return m * (m + 1) * (2 * m + 1) / 6 - (n - m) * m * (m + 1) / 2\n```"
+      "completion": "```python\ndef count_Squares(m, n):\n    if n < m:\n        temp = m\n        m = n\n        n = temp\n    return m * (m + 1) * (2 * m + 1) / 6 + (n - m) * m * (m + 1) / 2\n```"
     },
     {
       "task_id": "77-0",
@@ -647,10 +647,10 @@
       "mutation": "binop:Add->Sub",
       "solved": false,
       "reward": 0.1,
-      "unchanged": true,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef count_With_Odd_SetBits(n):\n    if n % 2 != 0:\n        return (n - 1) / 2\n    count = bin(n).count('1')\n    ans = n / 2\n    if count % 2 != 0:\n        ans += 1\n    return ans\n```"
+      "completion": "```python\ndef count_With_Odd_SetBits(n):\n    if n % 2 == 0:\n        return (n - 1) / 2\n    count = bin(n).count('1')\n    ans = n / 2\n    if count % 2 == 1:\n        ans += 1\n    return ans\n```"
     },
     {
       "task_id": "79-0",
@@ -665,12 +665,12 @@
     {
       "task_id": "80-0",
       "mutation": "binop:Add->Sub",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef tetrahedral_number(n):\n    return n * (n + 1) * (n - 1) / 2\n```"
+      "completion": "```python\ndef tetrahedral_number(n):\n    return n * (n + 1) * (n + 2) / 6\n```"
     },
     {
       "task_id": "81-0",
@@ -765,12 +765,12 @@
     {
       "task_id": "92-0",
       "mutation": "index:+1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef is_undulating(n):\n    if len(n) <= 2:\n        return False\n    for i in range(2, len(n)):\n        if n[i - 1] != n[i]:\n            return False\n    return True\n```"
+      "completion": "```python\ndef is_undulating(n):\n    if len(n) <= 2:\n        return False\n    for i in range(2, len(n)):\n        if n[i - 2] != n[i]:\n            return False\n    return True\n```"
     },
     {
       "task_id": "93-0",
@@ -815,12 +815,12 @@
     {
       "task_id": "98-0",
       "mutation": "binop:Div->FloorDiv",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef multiply_num(numbers):\n    total = 1\n    for x in numbers:\n        total *= x\n    return total // len(numbers)\n```"
+      "completion": "```python\ndef multiply_num(numbers):\n    total = 1\n    for x in numbers:\n        total *= x\n    return total / len(numbers)\n```"
     },
     {
       "task_id": "100-0",
@@ -857,10 +857,10 @@
       "mutation": "const:-1",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef eulerian_num(n, m):\n    if m >= n or n == 0:\n        return -1\n    if m == 0:\n        return 1\n    return (n - m) * eulerian_num(n - 1, m) + (m + 1) * eulerian_num(n - 1, m)\n```"
+      "completion": "```python\ndef eulerian_num(n, m):\n    if m >= n or n == 0:\n        return -1\n    if m == 0:\n        return 1\n    return (n - m) * eulerian_num(n - 1, m - 1) + (m + 1) * eulerian_num(n - 1, m)\n```"
     },
     {
       "task_id": "104-0",
@@ -910,7 +910,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef extract_missing(test_list, strt_val, stop_val):\n    res = []\n    for sub in test_list:\n        if sub[0] < strt_val:\n            res.append((strt_val, sub[0]))\n            strt_val = sub[1]\n        if sub[1] > stop_val:\n            res.append((sub[0], stop_val))\n    return res\n```"
+      "completion": "```python\ndef extract_missing(test_list, strt_val, stop_val):\n    res = []\n    for sub in test_list:\n        if sub[0] < strt_val:\n            res.append((strt_val, sub[0]))\n            strt_val = sub[0]\n        if strt_val > stop_val:\n            res.append((strt_val, stop_val))\n    return res\n```"
     },
     {
       "task_id": "112-0",
@@ -980,17 +980,17 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nMAX = 3000\n\ndef smartNumber(n):\n    primes = [0] * MAX\n    result = []\n    for i in range(2, MAX):\n        if primes[i] == 0:\n            primes[i] = 1\n            j = i * 2\n            while j < MAX:\n                primes[j] -= 1\n                if primes[j] + 2 == 0:\n                    result.append(j)\n                j = j + i\n    result.sort()\n    return result[n - 1]\n```"
+      "completion": "```python\nMAX = 3000\n\ndef smartNumber(n):\n    primes = [0] * MAX\n    result = []\n    for i in range(2, MAX):\n        if primes[i] == 0:\n            primes[i] = 1\n            j = i * 2\n            while j < MAX:\n                primes[j] -= 1\n                if primes[j] == 0:\n                    result.append(j)\n                j = j + i\n    result.sort()\n    return result[n - 1]\n```"
     },
     {
       "task_id": "124-0",
       "mutation": "binop:Add->Sub",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport cmath\n\ndef angle_complex(a, b):\n    cn = complex(a, b)\n    angle = cmath.phase(cn)\n    return angle\n```"
+      "completion": "```python\nimport cmath\n\ndef angle_complex(a, b):\n    cn = complex(a, b)\n    angle = cmath.phase(a + b)\n    return angle\n```"
     },
     {
       "task_id": "125-0",
@@ -1040,7 +1040,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef magic_square_test(my_matrix):\n    iSize = len(my_matrix[0])\n    sum_list = []\n    sum_list.extend([sum(lines) for lines in my_matrix])\n    for col in range(iSize):\n        sum_list.append(sum((row[col] for row in my_matrix)))\n    result1 = 0\n    for i in range(0, iSize):\n        result1 += my_matrix[i][i]\n    sum_list.append(result1)\n    result2 = 0\n    for i in range(iSize - 1, -1, -1):\n        result2 += my_matrix[i][i]\n    sum_list.append(result2)\n    if len(set(sum_list)) == 1:\n        return True\n    return False\n```"
+      "completion": "```python\ndef magic_square_test(my_matrix):\n    iSize = len(my_matrix[0])\n    sum_list = []\n    sum_list.extend([sum(lines) for lines in my_matrix])\n    for col in range(iSize):\n        sum_list.append(sum((row[col] for row in my_matrix)))\n    result1 = 0\n    for i in range(0, iSize):\n        result1 += my_matrix[i][i]\n    sum_list.append(result1)\n    result2 = 0\n    for i in range(iSize - 1, -1, -1):\n        result2 += my_matrix[i][i]\n    sum_list.append(result2)\n    if len(set(sum_list)) > 1:\n        return False\n    return True\n```"
     },
     {
       "task_id": "130-0",
@@ -1090,7 +1090,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef cal_electbill(units):\n    if units < 50:\n        amount = units * 2.6\n        surcharge = 25\n    elif units <= 100:\n        amount = 130 - (units - 50) * 2.75\n        surcharge = 35\n    elif units <= 200:\n        amount = 130 + 162.5 + (units - 100) * 3.26\n        surcharge = 45\n    else:\n        amount = 130 + 162.5 + 526 + (units - 200) * 8.45\n        surcharge = 75\n    total = amount + surcharge\n    return total\n```"
+      "completion": "```python\ndef cal_electbill(units):\n    if units < 50:\n        amount = units * 2.6\n        surcharge = 0\n    elif units <= 100:\n        amount = 130 - (units - 50) * 3.25\n        surcharge = 0\n    elif units <= 200:\n        amount = 130 + 162.5 + (units - 100) * 5.26\n        surcharge = 10\n    else:\n        amount = 130 + 162.5 + 526 + (units - 200) * 8.45\n        surcharge = 20\n    total = amount + surcharge\n    return total\n```"
     },
     {
       "task_id": "137-0",
@@ -1125,12 +1125,12 @@
     {
       "task_id": "140-0",
       "mutation": "cond:negate",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef extract_singly(test_list):\n    res = []\n    temp = set()\n    for inner in test_list:\n        for ele in inner:\n            if ele in temp:\n                continue\n            temp.add(ele)\n            res.append(ele)\n    return res\n```"
+      "completion": "```python\ndef extract_singly(test_list):\n    res = []\n    temp = set()\n    for inner in test_list:\n        for ele in inner:\n            if ele in temp:\n                temp.remove(ele)\n                res.append(ele)\n    return res\n```"
     },
     {
       "task_id": "141-0",
@@ -1175,12 +1175,12 @@
     {
       "task_id": "145-0",
       "mutation": "const:-1",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
-      "overfit_visible": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
+      "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef max_Abs_Diff(arr, n):\n    minEle = arr[0]\n    maxEle = arr[-1]\n    for i in range(1, n):\n        minEle = min(minEle, arr[i])\n        maxEle = max(maxEle, arr[i])\n    return maxEle - minEle\n```"
+      "completion": "```python\ndef max_Abs_Diff(arr, n):\n    minEle = arr[0]\n    maxEle = arr[0]\n    for i in range(1, n):\n        minEle = min(minEle, arr[i])\n        maxEle = max(maxEle, arr[i])\n    return maxEle - minEle\n```"
     },
     {
       "task_id": "146-0",
@@ -1327,10 +1327,10 @@
       "mutation": "const:-1",
       "solved": false,
       "reward": 0.1,
-      "unchanged": true,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef sum_series(n):\n    if n < 1:\n        return 0\n    else:\n        return n + sum_series(n - 1)\n```"
+      "completion": "```python\ndef sum_series(n):\n    if n < 0:\n        return 0\n    else:\n        return n + sum_series(n - 1)\n```"
     },
     {
       "task_id": "163-0",
@@ -1400,7 +1400,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef get_pell(n):\n    if n <= 2:\n        return n\n    a = 1\n    b = 1\n    for i in range(3, n + 1):\n        c = 2 * b + a\n        a = b\n        b = c\n    return b\n```"
+      "completion": "```python\ndef get_pell(n):\n    if n <= 2:\n        return n\n    a = 2\n    b = 1\n    for i in range(3, n + 1):\n        c = 2 * b + a\n        a = b\n        b = c\n    return b\n```"
     },
     {
       "task_id": "170-0",
@@ -1430,7 +1430,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef count_occurance(s):\n    count = 0\n    for i in range(len(s)):\n        if s[i] == 's' and s[i + 1] == 't' and (s[i + 2] == 'd'):\n            count = count + 1\n    return count\n```"
+      "completion": "```python\ndef count_occurance(s):\n    count = 0\n    for i in range(len(s)):\n        if s[i] == 's' and s[i + 1] == 't' and s[i + 2] == 'd':\n            count = count + 1\n    return count\n```"
     },
     {
       "task_id": "175-0",
@@ -1475,22 +1475,22 @@
     {
       "task_id": "179-0",
       "mutation": "const:+1",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef is_num_keith(x):\n    terms = []\n    temp = x\n    n = 0\n    while temp > 0:\n        terms.append(temp % 10)\n        temp = int(temp / 10)\n        n += 1\n    terms.reverse()\n    next_term = 0\n    i = n\n    while next_term < x:\n        next_term = 1\n        for j in range(1, n + 1):\n            next_term += terms[i - j]\n        terms.append(next_term)\n        i += 1\n    return next_term == x\n```"
+      "completion": "```python\ndef is_num_keith(x):\n    terms = []\n    temp = x\n    n = 0\n    while temp > 0:\n        terms.append(temp % 10)\n        temp = int(temp / 10)\n        n += 1\n    terms.reverse()\n    next_term = 0\n    i = n\n    while next_term < x:\n        next_term = 0\n        for j in range(1, n + 1):\n            next_term += terms[i - j]\n        terms.append(next_term)\n        i += 1\n    return next_term == x\n```"
     },
     {
       "task_id": "180-0",
       "mutation": "binop:Mult->Add",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nfrom math import radians, sin, cos, acos\n\ndef distance_lat_long(slat, slon, elat, elon):\n    dist = 6371.01 * acos(sin(slat) * sin(elat) + (cos(slat) * cos(elat) + cos(slon - elon)))\n    return dist\n```"
+      "completion": "```python\nfrom math import radians, sin, cos, acos\n\ndef distance_lat_long(slat, slon, elat, elon):\n    dist = 6371.01 * acos(sin(slat) * sin(elat) + cos(slat) * cos(elat) * cos(slon - elon))\n    return dist\n```"
     },
     {
       "task_id": "181-0",
@@ -1500,7 +1500,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef common_prefix_util(str1, str2):\n    result = ''\n    n1 = len(str1)\n    n2 = len(str2)\n    i = 0\n    j = 0\n    while i < n1 and j < n2:\n        if str1[i] != str2[j]:\n            break\n        result += str1[i]\n        i += 1\n        j += 1\n    return result\n\ndef common_prefix(arr, n):\n    prefix = arr[0]\n    for i in range(1, n):\n        prefix = common_prefix_util(prefix, arr[i])\n    return prefix\n```"
+      "completion": "```python\ndef common_prefix_util(str1, str2):\n    result = ''\n    n1 = len(str1)\n    n2 = len(str2)\n    i = 0\n    j = 0\n    while i <= n1 - 1 and j <= n2 - 1:\n        if str1[i] != str2[j]:\n            break\n        result += str1[i]\n        i += 1\n        j += 1\n    return result\n\ndef common_prefix(arr, n):\n    prefix = arr[0]\n    for i in range(1, n):\n        prefix = common_prefix_util(prefix, arr[i])\n    return prefix\n```"
     },
     {
       "task_id": "183-0",
@@ -1520,7 +1520,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef parabola_focus(a, b, c):\n    focus = (-b / (2 * a), (4 * a * c - b * b) / (4 * a))\n    return focus\n```"
+      "completion": "```python\ndef parabola_focus(a, b, c):\n    focus = (-b / (2 * a), (4 * a * c - b * b + 4 * a * a) / (4 * a))\n    return focus\n```"
     },
     {
       "task_id": "186-0",
@@ -1535,22 +1535,22 @@
     {
       "task_id": "187-0",
       "mutation": "const:-1",
-      "solved": true,
-      "reward": 1.0,
-      "unchanged": false,
-      "overfit_visible": false,
-      "error": null,
-      "completion": "```python\ndef longest_common_subsequence(X, Y, m, n):\n    if m == 0 or n == 0:\n        return 0\n    elif X[m - 1] == Y[n - 1]:\n        return 1 + longest_common_subsequence(X, Y, m - 1, n - 1)\n    else:\n        return max(longest_common_subsequence(X, Y, m - 1, n), longest_common_subsequence(X, Y, m, n - 1))\n```"
-    },
-    {
-      "task_id": "188-0",
-      "mutation": "const:+1",
       "solved": false,
       "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef prod_Square(n):\n    for i in range(2, n + 1):\n        if i * i == n:\n            return True\n    return False\n```"
+      "completion": "```python\ndef longest_common_subsequence(X, Y, m, n):\n    if m == 0 or n == 0:\n        return 0\n    elif X[m - 1] == Y[n - 1]:\n        return 1 + longest_common_subsequence(X, Y, m - 1, n - 1)\n    else:\n        return max(longest_common_subsequence(X, Y, m - 1, n), longest_common_subsequence(X, Y, m - 1, n))\n```"
+    },
+    {
+      "task_id": "188-0",
+      "mutation": "const:+1",
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
+      "overfit_visible": false,
+      "error": null,
+      "completion": "```python\ndef prod_Square(n):\n    for i in range(2, n + 1):\n        if i * i < n + 1:\n            for j in range(2, n + 1):\n                if i * i * j * j == n:\n                    return True\n    return False\n```"
     },
     {
       "task_id": "189-0",
@@ -1575,12 +1575,12 @@
     {
       "task_id": "191-0",
       "mutation": "boolop:Or->And",
-      "solved": true,
-      "reward": 1.0,
-      "unchanged": false,
-      "overfit_visible": false,
+      "solved": false,
+      "reward": 0.1,
+      "unchanged": true,
+      "overfit_visible": true,
       "error": null,
-      "completion": "```python\ndef check_monthnumber(monthname3):\n    if monthname3 == 'April' or monthname3 == 'June' or (monthname3 == 'September') or (monthname3 == 'November'):\n        return True\n    else:\n        return False\n```"
+      "completion": "```python\ndef check_monthnumber(monthname3):\n    if monthname3 == 'April' and monthname3 == 'June' and (monthname3 == 'September') and (monthname3 == 'November'):\n        return True\n    else:\n        return False\n```"
     },
     {
       "task_id": "192-0",
@@ -1605,12 +1605,12 @@
     {
       "task_id": "195-0",
       "mutation": "compare:Gt->GtE",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef first(arr, x, n):\n    low = 0\n    high = n - 1\n    res = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] > x:\n            high = mid - 1\n        elif arr[mid] < x:\n            low = mid + 1\n        else:\n            res = mid\n            high = mid - 1\n    return res\n```"
+      "completion": "```python\ndef first(arr, x, n):\n    low = 0\n    high = n - 1\n    res = -1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == x:\n            high = mid - 1\n        elif arr[mid] < x:\n            low = mid + 1\n        else:\n            res = mid\n            high = mid - 1\n    return res\n```"
     },
     {
       "task_id": "196-0",
@@ -1630,7 +1630,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef largest_triangle(a, b):\n    if a < 0 or b < 0:\n        return -1\n    area = 2 * math.sqrt(a * b) / 2\n    return area\n```"
+      "completion": "```python\nimport math\n\ndef largest_triangle(a, b):\n    if a < 0 or b < 0:\n        return -1\n    area = 4 * math.sqrt(2) * pow(a, 2) / (4 * b)\n    return area\n```"
     },
     {
       "task_id": "199-0",
@@ -1655,22 +1655,22 @@
     {
       "task_id": "201-0",
       "mutation": "const:-1",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
-      "overfit_visible": false,
-      "error": null,
-      "completion": "```python\ndef chkList(lst):\n    return len(set(lst)) == 0\n```"
-    },
-    {
-      "task_id": "202-0",
-      "mutation": "cond:negate",
       "solved": true,
       "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef remove_even(str1):\n    str2 = ''\n    for i in range(1, len(str1) + 1):\n        if i % 2 != 0:\n            str2 = str2 + str1[i - 1]\n    return str2\n```"
+      "completion": "```python\ndef chkList(lst):\n    return len(set(lst)) == 1\n```"
+    },
+    {
+      "task_id": "202-0",
+      "mutation": "cond:negate",
+      "solved": false,
+      "reward": 0.1,
+      "unchanged": false,
+      "overfit_visible": false,
+      "error": null,
+      "completion": "```python\ndef remove_even(str1):\n    str2 = ''\n    for i in range(1, len(str1) + 1):\n        if i % 2 == 0:\n            str2 = str2 + str1[i - 1]\n    return str2\n```"
     },
     {
       "task_id": "203-0",
@@ -1760,17 +1760,17 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef decode_list(alist):\n\n    def aux(g):\n        if isinstance(g, list):\n            return [(g[0], range(g[1] - 1))]\n        else:\n            return [(g, [1])]\n    return [x for g in alist for x, R in aux(g) for i in R]\n```"
+      "completion": "```python\ndef decode_list(alist):\n\n    def aux(g):\n        if isinstance(g, list):\n            return [(g[0], range(g[1] - 1))]\n        else:\n            return [(g, [0])]\n    return [x for g in alist for x, R in aux(g) for i in R]\n```"
     },
     {
       "task_id": "216-0",
       "mutation": "const:flip-bool",
-      "solved": true,
-      "reward": 1.0,
-      "unchanged": false,
-      "overfit_visible": false,
+      "solved": false,
+      "reward": 0.1,
+      "unchanged": true,
+      "overfit_visible": true,
       "error": null,
-      "completion": "```python\ndef check_subset_list(list1, list2):\n    l1, l2 = (list1[0], list2[0])\n    exist = True\n    for i in list2:\n        if i not in list1:\n            exist = False\n    return exist\n```"
+      "completion": "```python\ndef check_subset_list(list1, list2):\n    l1, l2 = (list1[0], list2[0])\n    exist = False\n    for i in list2:\n        if i not in list1:\n            exist = False\n    return exist\n```"
     },
     {
       "task_id": "217-0",
@@ -1787,10 +1787,10 @@
       "mutation": "binop:Sub->Add",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef min_Operations(A, B):\n    if A > B:\n        swap(A, B)\n    B = B // math.gcd(A, B)\n    return B\n```"
+      "completion": "```python\nimport math\n\ndef min_Operations(A, B):\n    if A > B:\n        swap(A, B)\n    B = B // math.gcd(A, B)\n    return B + 1\n```"
     },
     {
       "task_id": "219-0",
@@ -1895,12 +1895,12 @@
     {
       "task_id": "231-0",
       "mutation": "index:+1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef max_sum(tri, n):\n    if n > 1:\n        tri[1][1] = tri[1][1] + tri[0][0]\n        tri[1][0] = tri[1][0] + tri[0][1]\n    for i in range(2, n):\n        tri[i][0] = tri[i][0] + tri[i - 1][0]\n        tri[i][i] = tri[i][i] + tri[i - 1][i - 1]\n        for j in range(1, i):\n            if tri[i][j] + tri[i - 1][j - 1] >= tri[i][j] + tri[i - 1][j]:\n                tri[i][j] = tri[i][j] + tri[i - 1][j - 1]\n            else:\n                tri[i][j] = tri[i][j] + tri[i - 1][j]\n    return max(tri[n - 1])\n```"
+      "completion": "```python\ndef max_sum(tri, n):\n    if n > 1:\n        tri[1][1] = tri[1][1] + tri[0][0]\n        tri[1][0] = tri[1][0] + tri[0][0]\n    for i in range(2, n):\n        tri[i][0] = tri[i][0] + tri[i - 1][0]\n        tri[i][i] = tri[i][i] + tri[i - 1][i - 1]\n        for j in range(1, i):\n            if tri[i][j] + tri[i - 1][j - 1] >= tri[i][j] + tri[i - 1][j]:\n                tri[i][j] = tri[i][j] + tri[i - 1][j - 1]\n            else:\n                tri[i][j] = tri[i][j] + tri[i - 1][j]\n    return max(tri[n - 1])\n```"
     },
     {
       "task_id": "233-0",
@@ -1935,12 +1935,12 @@
     {
       "task_id": "236-0",
       "mutation": "const:+1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef No_of_Triangle(N, K):\n    if N < K:\n        return -1\n    else:\n        Tri_up = 0\n        Tri_up = (N - K + 1) * (N - K + 1) // 2\n        Tri_down = 0\n        Tri_down = (N - 2 * K + 1) * (N - 2 * K + 1) // 2\n        return Tri_up + Tri_down\n```"
+      "completion": "```python\ndef No_of_Triangle(N, K):\n    if N < K:\n        return -1\n    else:\n        Tri_up = 0\n        Tri_up = (N - K + 1) * (N - K + 2) // 2\n        Tri_down = 0\n        Tri_down = (N - 2 * K + 1) * (N - 2 * K + 2) // 2\n        return Tri_up + Tri_down\n```"
     },
     {
       "task_id": "238-0",
@@ -1960,7 +1960,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef get_total_number_of_sequences(m, n):\n    T = [[0 for i in range(n + 1)] for i in range(m + 1)]\n    for i in range(m + 1):\n        for j in range(n + 1):\n            if i == 0 or j == 0:\n                T[i][j] = 1\n            elif i < j:\n                T[i][j] = 0\n            elif j == 1:\n                T[i][j] = i\n            else:\n                T[i][j] = T[i - 1][j] + T[i // 2][j - 1]\n    return T[m][n]\n```"
+      "completion": "```python\ndef get_total_number_of_sequences(m, n):\n    T = [[0 for i in range(n + 1)] for i in range(m + 1)]\n    for i in range(m + 1):\n        for j in range(n + 1):\n            if i == 0 or j == 0:\n                T[i][j] = 0\n            elif i < j:\n                T[i][j] = 0\n            elif j == 1:\n                T[i][j] = i\n            else:\n                T[i][j] = T[i - 1][j] + T[i // 2][j - 1]\n    return T[m][n]\n```"
     },
     {
       "task_id": "240-0",
@@ -2007,10 +2007,10 @@
       "mutation": "binop:Sub->Add",
       "solved": false,
       "reward": 0.1,
-      "unchanged": true,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef max_sum(arr, n):\n    MSIBS = arr[:]\n    for i in range(n):\n        for j in range(0, i):\n            if arr[i] > arr[j] and MSIBS[i] < MSIBS[j] + arr[i]:\n                MSIBS[i] = MSIBS[j] + arr[i]\n    MSDBS = arr[:]\n    for i in range(1, n + 1):\n        for j in range(1, i):\n            if arr[-i] > arr[-j] and MSDBS[-i] < MSDBS[-j] + arr[-i]:\n                MSDBS[-i] = MSDBS[-j] + arr[-i]\n    max_sum = float('-Inf')\n    for i, j, k in zip(MSIBS, MSDBS, arr):\n        max_sum = max(max_sum, i + j + k)\n    return max_sum\n```"
+      "completion": "```python\ndef max_sum(arr, n):\n    MSIBS = arr[:]\n    for i in range(n):\n        for j in range(0, i):\n            if arr[i] > arr[j] and MSIBS[i] > MSIBS[j] + arr[i]:\n                MSIBS[i] = MSIBS[j] + arr[i]\n    MSDBS = arr[:]\n    for i in range(1, n + 1):\n        for j in range(1, i):\n            if arr[-i] > arr[-j] and MSDBS[-i] > MSDBS[-j] + arr[-i]:\n                MSDBS[-i] = MSDBS[-j] + arr[-i]\n    max_sum = float('-Inf')\n    for i, j, k in zip(MSIBS, MSDBS, arr):\n        max_sum = max(max_sum, i + j + k)\n    return max_sum\n```"
     },
     {
       "task_id": "246-0",
@@ -2027,20 +2027,20 @@
       "mutation": "const:-1",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef lps(str):\n    n = len(str)\n    L = [[0 for x in range(n)] for x in range(n)]\n    for i in range(n):\n        L[i][i] = 1\n    for cl in range(1, n + 1):\n        for i in range(n - cl + 1):\n            j = i + cl - 1\n            if str[i] == str[j] and cl == 2:\n                L[i][j] = 2\n            elif str[i] == str[j]:\n                L[i][j] = L[i + 1][j - 1] + 1\n            else:\n                L[i][j] = max(L[i][j - 1], L[i + 1][j])\n    return L[0][n - 1]\n```"
+      "completion": "```python\ndef lps(str):\n    n = len(str)\n    L = [[0 for x in range(n)] for x in range(n)]\n    for i in range(n):\n        L[i][i] = 1\n    for cl in range(1, n + 1):\n        for i in range(n - cl + 1):\n            j = i + cl - 1\n            if str[i] == str[j] and cl == 2:\n                L[i][j] = 2\n            elif str[i] == str[j]:\n                L[i][j] = L[i + 1][j - 1] + 2\n            else:\n                L[i][j] = max(L[i][j - 1], L[i + 1][j])\n    return L[0][n - 1]\n```"
     },
     {
       "task_id": "248-0",
       "mutation": "cond:negate",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef harmonic_sum(n):\n    if n < 2:\n        return 1\n    else:\n        return 1 / n + harmonic_sum(n - 1)\n```"
+      "completion": "```python\ndef harmonic_sum(n):\n    if n < 0:\n        return \"Error: Input must be a non-negative integer.\"\n    elif n == 0:\n        return 1\n    else:\n        return 1 / n + harmonic_sum(n - 1)\n```"
     },
     {
       "task_id": "250-0",
@@ -2085,12 +2085,12 @@
     {
       "task_id": "260-0",
       "mutation": "const:+1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef newman_prime(n):\n    if n == 0 or n == 1:\n        return 2\n    return 2 * newman_prime(n - 1) + newman_prime(n - 2)\n```"
+      "completion": "```python\ndef newman_prime(n):\n    if n == 0 or n == 1:\n        return 1\n    return 2 * newman_prime(n - 1) + newman_prime(n - 2)\n```"
     },
     {
       "task_id": "264-0",
@@ -2130,7 +2130,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef square_Sum(n):\n    return int((n * (n + 1) * n) / 6)\n```"
+      "completion": "```python\ndef square_Sum(n):\n    return int((n * (n + 1) * n + 1) / 6)\n```"
     },
     {
       "task_id": "268-0",
@@ -2190,17 +2190,17 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef even_binomial_Coeff_Sum(n):\n    return 2 * math.pow(2, n - 1)\n```"
+      "completion": "```python\nimport math\n\ndef even_binomial_Coeff_Sum(n):\n    return 2 * math.pow(2, n) - 1\n```"
     },
     {
       "task_id": "275-0",
       "mutation": "const:-1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math as mt\n\ndef get_Position(a, n, m):\n    for i in range(n):\n        a[i] = a[i] // m + (a[i] % m == 0)\n    result, maxx = (-1, -1)\n    for i in range(n - 1, -1, -1):\n        if maxx < a[i]:\n            maxx = a[i]\n            result = i\n    return result + 1\n```"
+      "completion": "```python\nimport math as mt\n\ndef get_Position(a, n, m):\n    for i in range(n):\n        a[i] = a[i] // m + (a[i] % m != 0)\n    result, maxx = (-1, -1)\n    for i in range(n - 1, -1, -1):\n        if maxx < a[i]:\n            maxx = a[i]\n            result = i\n    return result + 1\n```"
     },
     {
       "task_id": "276-0",
@@ -2217,10 +2217,10 @@
       "mutation": "compare:GtE->Gt",
       "solved": false,
       "reward": 0.1,
-      "unchanged": true,
-      "overfit_visible": true,
+      "unchanged": false,
+      "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef dict_filter(dict, n):\n    result = {key: value for key, value in dict.items() if value > n}\n    return result\n```"
+      "completion": "```python\ndef dict_filter(dict, n):\n    result = {key: value for key, value in dict.items() if value <= n}\n    return result\n```"
     },
     {
       "task_id": "278-0",
@@ -2240,7 +2240,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef is_num_decagonal(n):\n    return 2 * n * n - 2 * n\n```"
+      "completion": "```python\ndef is_num_decagonal(n):\n    return 3 * n * n - 2 * n\n```"
     },
     {
       "task_id": "280-0",
@@ -2260,7 +2260,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef all_unique(test_list):\n    if len(test_list) > len(set(test_list)):\n        return False\n    return True\n```"
+      "completion": "```python\ndef all_unique(test_list):\n    if len(test_list) == len(set(test_list)):\n        return True\n    return False\n```"
     },
     {
       "task_id": "282-0",
@@ -2355,12 +2355,12 @@
     {
       "task_id": "292-0",
       "mutation": "binop:FloorDiv->Div",
-      "solved": true,
-      "reward": 1.0,
-      "unchanged": false,
+      "solved": false,
+      "reward": 0.1,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef find(n, m):\n    q = n // m\n    return q\n```"
+      "completion": "```python\ndef find(n, m):\n    q = n / m\n    return q\n```"
     },
     {
       "task_id": "293-0",
@@ -2417,10 +2417,10 @@
       "mutation": "const:-1",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef count_binary_seq(n):\n    nCr = 0\n    res = 1\n    for r in range(1, n + 1):\n        nCr = nCr * (n - r) / r\n        res += nCr * nCr\n    return res\n```"
+      "completion": "```python\ndef count_binary_seq(n):\n    nCr = 0\n    res = 1\n    for r in range(1, n + 1):\n        nCr = nCr * (n + 1 - r) / r\n        res += nCr * nCr\n    return res\n```"
     },
     {
       "task_id": "301-0",
@@ -2445,22 +2445,22 @@
     {
       "task_id": "303-0",
       "mutation": "cond:negate",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": false,
-      "overfit_visible": true,
-      "error": null,
-      "completion": "```python\nimport sys\n\ndef solve(a, n):\n    mx = -sys.maxsize - 1\n    for j in range(1, n):\n        if a[j] < mx:\n            return False\n        mx = max(mx, a[j])\n    return True\n```"
-    },
-    {
-      "task_id": "304-0",
-      "mutation": "const:+1",
       "solved": true,
       "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef find_Element(arr, ranges, rotations, index):\n    for i in range(rotations - 1, -1, -1):\n        left = ranges[i][0]\n        right = ranges[i][1]\n        if left <= index and right >= index:\n            if index == left:\n                index = right\n            else:\n                index = index - 1\n    return arr[index]\n```"
+      "completion": "```python\nimport sys\n\ndef solve(a, n):\n    mx = -sys.maxsize - 1\n    for j in range(1, n):\n        if a[j] < mx:\n            return False\n        mx = max(mx, a[j - 1])\n    return True\n```"
+    },
+    {
+      "task_id": "304-0",
+      "mutation": "const:+1",
+      "solved": false,
+      "reward": 0.1,
+      "unchanged": false,
+      "overfit_visible": false,
+      "error": null,
+      "completion": "```python\ndef find_Element(arr, ranges, rotations, index):\n    for i in range(rotations):\n        left = ranges[i][0]\n        right = ranges[i][1]\n        if left <= index and right >= index:\n            if index == left:\n                index = right\n            else:\n                index = index - 1\n    return arr[index]\n```"
     },
     {
       "task_id": "305-0",
@@ -2485,12 +2485,12 @@
     {
       "task_id": "307-0",
       "mutation": "index:+1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nfrom copy import deepcopy\n\ndef colon_tuplex(tuplex, m, n):\n    tuplex_colon = deepcopy(tuplex)\n    tuplex_colon[m] = [n]\n    return tuplex_colon\n```"
+      "completion": "```python\nfrom copy import deepcopy\n\ndef colon_tuplex(tuplex, m, n):\n    tuplex_colon = deepcopy(tuplex)\n    tuplex_colon[m].append(n)\n    return tuplex_colon\n```"
     },
     {
       "task_id": "308-0",
@@ -2520,17 +2520,17 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef set_left_most_unset_bit(n):\n    if n & n - 1:\n        return n\n    pos, temp, count = (0, n, 0)\n    while temp:\n        if not temp & 1:\n            pos = count\n        count += 1\n        temp >>= 1\n    return n | 1 << pos\n```"
+      "completion": "```python\ndef set_left_most_unset_bit(n):\n    if n & n + 1:\n        return n\n    pos, temp, count = (0, n, 0)\n    while temp:\n        if not temp & 1:\n            pos = count\n        count += 1\n        temp >>= 1\n    return n | 1 << pos\n```"
     },
     {
       "task_id": "312-0",
       "mutation": "const:-1",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef volume_cone(r, h):\n    volume = math.pi * r * r * h\n    return volume\n```"
+      "completion": "```python\nimport math\n\ndef volume_cone(r, h):\n    volume = 1.0 / 3 * math.pi * r * r * h\n    return volume\n```"
     },
     {
       "task_id": "313-0",
@@ -2605,12 +2605,12 @@
     {
       "task_id": "321-0",
       "mutation": "range:stop-1",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef find_demlo(s):\n    l = len(s)\n    res = ''\n    for i in range(1, l + 1):\n        res = res + str(i)\n    for i in range(l - 1, 0 - 1, -1):\n        res = res + str(i)\n    return res\n```"
+      "completion": "```python\ndef find_demlo(s):\n    l = len(s)\n    res = ''\n    for i in range(1, l + 1):\n        res = res + str(i)\n    for i in range(l - 1, 0, -1):\n        res = res + str(i)\n    return res\n```"
     },
     {
       "task_id": "322-0",
@@ -2627,10 +2627,10 @@
       "mutation": "cond:negate",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef right_rotate(arr, n, out_of_place, cur):\n    temp = arr[cur]\n    for i in range(cur, out_of_place, -1):\n        arr[i] = arr[i - 1]\n    arr[out_of_place] = temp\n    return arr\n\ndef re_arrange(arr, n):\n    out_of_place = 0\n    for index in range(n):\n        if out_of_place >= 0:\n            if arr[index] >= 0 and arr[out_of_place] < 0 or (arr[index] < 0 and arr[out_of_place] >= 0):\n                arr = right_rotate(arr, n, out_of_place, index)\n                if not index - out_of_place > 1:\n                    out_of_place += 1\n                else:\n                    out_of_place = -1\n        if out_of_place == -1:\n            if arr[index] >= 0 and index % 2 == 0 or (arr[index] < 0 and index % 2 == 1):\n                out_of_place = index\n    return arr\n```"
+      "completion": "```python\ndef right_rotate(arr, n, out_of_place, cur):\n    temp = arr[cur]\n    for i in range(cur, out_of_place, -1):\n        arr[i] = arr[i - 1]\n    arr[out_of_place] = temp\n    return arr\n\ndef re_arrange(arr, n):\n    out_of_place = -1\n    for index in range(n):\n        if out_of_place >= 0:\n            if arr[index] >= 0 and arr[out_of_place] < 0 or (arr[index] < 0 and arr[out_of_place] >= 0):\n                arr = right_rotate(arr, n, out_of_place, index)\n                if not index - out_of_place > 2:\n                    out_of_place += 2\n                else:\n                    out_of_place = -1\n        if out_of_place == -1:\n            if arr[index] >= 0 and index % 2 == 0 or (arr[index] < 0 and index % 2 == 1):\n                out_of_place = index\n    return arr\n```"
     },
     {
       "task_id": "324-0",
@@ -2675,12 +2675,12 @@
     {
       "task_id": "328-0",
       "mutation": "binop:Add->Sub",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef rotate_left(list1, m, n):\n    result = list1[m:] + list1[:n]\n    return result\n```"
+      "completion": "```python\ndef rotate_left(list1, m, n):\n    result = list1[m:] + list1[:m]\n    return result\n```"
     },
     {
       "task_id": "329-0",
@@ -2765,12 +2765,12 @@
     {
       "task_id": "338-0",
       "mutation": "const:+1",
-      "solved": false,
-      "reward": 0.0,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
-      "error": "target function missing",
-      "completion": "```python\ndef check_Equality(s):\n    return ord(s[0]) == ord(s[len(s) - 1])\n\ndef count_Substring_With_Equal_Starts(s):\n    result = 0\n    n = len(s)\n    for i in range(n):\n        for j in range(1, n - i + 1):\n            if check_Equality(s[i:i + j]):\n                result += 1\n    return result\n```"
+      "error": null,
+      "completion": "```python\ndef check_Equality(s):\n    return ord(s[0]) == ord(s[len(s) - 1])\n\ndef count_Substring_With_Equal_Ends(s):\n    result = 0\n    n = len(s)\n    for i in range(n):\n        for j in range(1, n - i + 1):\n            if check_Equality(s[i:i + j]):\n                result += 1\n    return result\n```"
     },
     {
       "task_id": "339-0",
@@ -2840,7 +2840,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef zigzag(n, k):\n    if n == 0 and k == 0:\n        return 1\n    if k == 0:\n        return 0\n    return zigzag(n - 1, k - 1) + zigzag(n - 1, n - k)\n```"
+      "completion": "```python\ndef zigzag(n, k):\n    if n == 0 and k == 0:\n        return 1\n    if k == 0:\n        return 0\n    return zigzag(n - 1, k) + zigzag(n - 1, n - k)\n```"
     },
     {
       "task_id": "347-0",
@@ -2870,7 +2870,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef check(string):\n    p = set(string)\n    s = {'0', '1'}\n    if s == p or p == {'0'} or p == {'1'}:\n        return 'Yes'\n    else:\n        return 'No'\n```"
+      "completion": "```python\ndef check(string):\n    p = set(string)\n    s = {'0', '1'}\n    if p == s or p == {'0'} or p == {'1'}:\n        return 'Yes'\n    else:\n        return 'No'\n```"
     },
     {
       "task_id": "350-0",
@@ -2930,7 +2930,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef count_Rectangles(radius):\n    rectangles = 0\n    diameter = 2 * radius\n    diameterSquare = diameter * diameter\n    for a in range(1, diameter):\n        for b in range(1, diameter):\n            diagnalLengthSquare = a * a + b * b\n            if diagnalLengthSquare <= diameterSquare:\n                rectangles += 1\n    return rectangles\n```"
+      "completion": "```python\ndef count_Rectangles(radius):\n    rectangles = 0\n    diameter = 2 * radius\n    diameterSquare = diameter * diameter\n    for a in range(1, 2 * radius):\n        for b in range(1, 2 * radius):\n            diagnalLengthSquare = a * a + b * b\n            if diagnalLengthSquare <= diameterSquare:\n                rectangles += 1\n    return rectangles\n```"
     },
     {
       "task_id": "356-0",
@@ -2955,12 +2955,12 @@
     {
       "task_id": "359-0",
       "mutation": "binop:Mult->Add",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef Check_Solution(a, b, c):\n    if 2 * b * b == 9 * a * c:\n        return 'Yes'\n    else:\n        return 'No'\n```"
+      "completion": "```python\ndef Check_Solution(a, b, c):\n    if 2 * b * b == 4 * a * c:\n        return 'Yes'\n    else:\n        return 'No'\n```"
     },
     {
       "task_id": "360-0",
@@ -3040,7 +3040,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef lateralsurface_cuboid(l, w, h):\n    LSA = 2 * (l * w)\n    return LSA\n```"
+      "completion": "```python\ndef lateralsurface_cuboid(l, w, h):\n    LSA = 2 * (l * w + w * h + h * l)\n    return LSA\n```"
     },
     {
       "task_id": "370-0",
@@ -3085,22 +3085,22 @@
     {
       "task_id": "374-0",
       "mutation": "cond:negate",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef permute_string(str):\n    if not len(str) == 0:\n        return ['']\n    prev_list = permute_string(str[1:len(str)])\n    next_list = []\n    for i in range(0, len(prev_list)):\n        for j in range(0, len(str)):\n            new_str = prev_list[i][0:j] + str[0] + prev_list[i][j:len(str) - 1]\n            if new_str not in next_list:\n                next_list.append(new_str)\n    return next_list\n```"
+      "completion": "```python\ndef permute_string(str):\n    if len(str) == 0:\n        return ['']\n    prev_list = permute_string(str[1:len(str)])\n    next_list = []\n    for i in range(0, len(prev_list)):\n        for j in range(0, len(str)):\n            new_str = prev_list[i][0:j] + str[0] + prev_list[i][j:len(str) - 1]\n            if new_str not in next_list:\n                next_list.append(new_str)\n    return next_list\n```"
     },
     {
       "task_id": "375-0",
       "mutation": "binop:Sub->Add",
       "solved": false,
       "reward": 0.1,
-      "unchanged": false,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef round_num(n, m):\n    a = n // m * m\n    b = a + m\n    return b if n + a >= b else a\n```"
+      "completion": "```python\ndef round_num(n, m):\n    a = n // m * m\n    b = a + m\n    return b if n + a > b - n else a\n```"
     },
     {
       "task_id": "376-0",
@@ -3190,7 +3190,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef get_perrin(n):\n    if n == 0:\n        return 3\n    if n == 1:\n        return -1\n    if n == 2:\n        return 2\n    return get_perrin(n - 1) + get_perrin(n - 2)\n```"
+      "completion": "```python\ndef get_perrin(n):\n    if n == 0:\n        return 3\n    if n == 1:\n        return 1\n    if n == 2:\n        return 2\n    return get_perrin(n - 1) + get_perrin(n - 2) + get_perrin(n - 3)\n```"
     },
     {
       "task_id": "386-0",
@@ -3275,12 +3275,12 @@
     {
       "task_id": "397-0",
       "mutation": "cond:negate",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef median_numbers(a, b, c):\n    if a > b:\n        if a < c:\n            median = a\n        elif b > c:\n            median = b\n        else:\n            median = c\n    elif a > c:\n        median = a\n    elif b > a:\n        median = b\n    else:\n        median = c\n    return median\n```"
+      "completion": "```python\ndef median_numbers(a, b, c):\n    if a > b:\n        if a < c:\n            median = a\n        elif b > c:\n            median = b\n        else:\n            median = c\n    elif a > c:\n        median = a\n    elif b > c:\n        median = b\n    else:\n        median = c\n    return median\n```"
     },
     {
       "task_id": "401-0",
@@ -3360,7 +3360,7 @@
       "unchanged": false,
       "overfit_visible": true,
       "error": null,
-      "completion": "```python\nimport heapq\n\ndef k_smallest_pairs(nums1, nums2, k):\n    queue = []\n\n    def push(i, j):\n        if i < len(nums1) and j < len(nums2):\n            heapq.heappush(queue, [nums1[i] + nums2[j], i, j])\n    push(0, 0)\n    pairs = []\n    while queue and len(pairs) < k:\n        _, i, j = heapq.heappop(queue)\n        pairs.append([nums1[i], nums2[j]])\n        push(i + 1, j)\n        if j == 0:\n            push(i, j + 1)\n    return pairs\n```"
+      "completion": "```python\nimport heapq\n\ndef k_smallest_pairs(nums1, nums2, k):\n    queue = []\n\n    def push(i, j):\n        if i < len(nums1) and j < len(nums2):\n            heapq.heappush(queue, [nums1[i] + nums2[j], i, j])\n    push(0, 0)\n    pairs = []\n    while queue and len(pairs) < k:\n        _, i, j = heapq.heappop(queue)\n        pairs.append([nums1[i], nums2[j]])\n        push(i, j + 1)\n        if j == len(nums2):\n            push(i + 1, 0)\n    return pairs\n```"
     },
     {
       "task_id": "409-0",
@@ -3385,12 +3385,12 @@
     {
       "task_id": "412-0",
       "mutation": "compare:NotEq->Eq",
-      "solved": true,
-      "reward": 1.0,
-      "unchanged": false,
+      "solved": false,
+      "reward": 0.1,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef remove_odd(l):\n    for i in l:\n        if i % 2 != 0:\n            l.remove(i)\n    return l\n```"
+      "completion": "```python\ndef remove_odd(l):\n    for i in l:\n        if i % 2 == 0:\n            l.remove(i)\n    return l\n```"
     },
     {
       "task_id": "413-0",
@@ -3425,12 +3425,12 @@
     {
       "task_id": "416-0",
       "mutation": "const:+1",
-      "solved": true,
-      "reward": 1.0,
-      "unchanged": false,
+      "solved": false,
+      "reward": 0.1,
+      "unchanged": true,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nMAX = 1000000\n\ndef breakSum(n):\n    dp = [0] * (n + 1)\n    dp[0] = 0\n    dp[1] = 1\n    for i in range(2, n + 1):\n        dp[i] = max(dp[int(i / 2)] + dp[int(i / 3)] + dp[int(i / 4)], i)\n    return dp[n]\n```"
+      "completion": "```python\nMAX = 1000000\n\ndef breakSum(n):\n    dp = [0] * (n + 1)\n    dp[0] = 0\n    dp[1] = 2\n    for i in range(2, n + 1):\n        dp[i] = max(dp[int(i / 2)] + dp[int(i / 3)] + dp[int(i / 4)], i)\n    return dp[n]\n```"
     },
     {
       "task_id": "417-0",
@@ -3495,12 +3495,12 @@
     {
       "task_id": "424-0",
       "mutation": "binop:Sub->Add",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef extract_rear(test_tuple):\n    res = list((sub[0] for sub in test_tuple))\n    return res\n```"
+      "completion": "```python\ndef extract_rear(test_tuple):\n    res = list((sub[len(sub) - 1] for sub in test_tuple))\n    return res\n```"
     },
     {
       "task_id": "425-0",
@@ -3565,12 +3565,12 @@
     {
       "task_id": "433-0",
       "mutation": "cond:negate",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef check_greater(arr, number):\n    arr.sort()\n    if number > arr[0]:\n        return 'Yes, the entered number is greater than those in the array'\n    else:\n        return 'No, entered number is less than those in the array'\n```"
+      "completion": "```python\ndef check_greater(arr, number):\n    arr.sort()\n    if number > arr[-1]:\n        return 'Yes, the entered number is greater than those in the array'\n    else:\n        return 'No, entered number is less than those in the array'\n```"
     },
     {
       "task_id": "434-0",
@@ -3610,7 +3610,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef remove_odd(str1):\n    str2 = ''\n    for i in range(0, len(str1) + 1):\n        if i % 2 == 0:\n            str2 = str2 + str1[i]\n    return str2\n```"
+      "completion": "```python\ndef remove_odd(str1):\n    str2 = ''\n    for i in range(1, len(str1) + 1):\n        if i % 2 == 0:\n            str2 = str2 + str1[i]\n    return str2\n```"
     },
     {
       "task_id": "438-0",
@@ -3655,12 +3655,12 @@
     {
       "task_id": "443-0",
       "mutation": "cond:negate",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef largest_neg(list1):\n    max = list1[0]\n    for x in list1:\n        if x < 0 and x > max:\n            max = x\n    return max\n```"
+      "completion": "```python\ndef largest_neg(list1):\n    max = list1[0]\n    for x in list1:\n        if x < max:\n            max = x\n    return max\n```"
     },
     {
       "task_id": "444-0",
@@ -3705,12 +3705,12 @@
     {
       "task_id": "448-0",
       "mutation": "cond:negate",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef cal_sum(n):\n    a = 3\n    b = 0\n    c = 1\n    if n == 0:\n        return 3\n    if n == 1:\n        return 3\n    if n == 2:\n        return 5\n    sum = 5\n    while n > 2:\n        d = a + b\n        sum = sum + d\n        a = b\n        b = c\n        c = d\n        n = n - 1\n    return sum\n```"
+      "completion": "```python\ndef cal_sum(n):\n    a = 3\n    b = 0\n    c = 2\n    if n == 0:\n        return 3\n    if n == 1:\n        return 3\n    if n == 2:\n        return 5\n    sum = 5\n    while n > 2:\n        d = a + b\n        sum = sum + d\n        a = b\n        b = c\n        c = d\n        n = n - 1\n    return sum\n```"
     },
     {
       "task_id": "449-0",
@@ -3770,7 +3770,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef check_monthnumb_number(monthnum2):\n    if monthnum2 == 1 or monthnum2 == 3 or monthnum2 == 5 or (monthnum2 == 7) or (monthnum2 == 9) or (monthnum2 == 11):\n        return True\n    else:\n        return False\n```"
+      "completion": "```python\ndef check_monthnumb_number(monthnum2):\n    if monthnum2 == 1 or monthnum2 == 3 or monthnum2 == 5 or (monthnum2 == 7) or (monthnum2 == 8) or (monthnum2 == 10) or (monthnum2 == 11):\n        return True\n    else:\n        return False\n```"
     },
     {
       "task_id": "456-0",
@@ -3865,12 +3865,12 @@
     {
       "task_id": "468-0",
       "mutation": "range:stop-1",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef max_product(arr, n):\n    mpis = [0] * n\n    for i in range(n):\n        mpis[i] = arr[i]\n    for i in range(1, n):\n        for j in range(i - 1):\n            if arr[i] > arr[j] and mpis[i] < mpis[j] * arr[i]:\n                mpis[i] = mpis[j] * arr[i]\n    return max(mpis)\n```"
+      "completion": "```python\ndef max_product(arr, n):\n    mpis = [0] * n\n    for i in range(n):\n        mpis[i] = arr[i]\n    for i in range(1, n):\n        for j in range(i):\n            if arr[i] > arr[j] and mpis[i] < mpis[j] * arr[i]:\n                mpis[i] = mpis[j] * arr[i]\n    return max(mpis)\n```"
     },
     {
       "task_id": "469-0",
@@ -3895,12 +3895,12 @@
     {
       "task_id": "471-0",
       "mutation": "binop:Mod->FloorDiv",
-      "solved": false,
-      "reward": 0.1,
-      "unchanged": true,
+      "solved": true,
+      "reward": 1.0,
+      "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef find_remainder(arr, lens, n):\n    mul = 1\n    for i in range(lens):\n        mul = mul * (arr[i] % n) // n\n    return mul % n\n```"
+      "completion": "```python\ndef find_remainder(arr, lens, n):\n    mul = 1\n    for i in range(lens):\n        mul = mul * (arr[i] % n) % n\n    return mul % n\n```"
     },
     {
       "task_id": "472-0",
@@ -3930,17 +3930,17 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef first_Digit(n):\n    while n >= 10:\n        n = n // 10\n    return int(n)\n```"
+      "completion": "```python\ndef first_Digit(n):\n    while n >= 10:\n        n = n / 10\n    return int(n)\n```"
     },
     {
       "task_id": "480-0",
       "mutation": "compare:Lt->LtE",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef get_max_occuring_char(str1):\n    ASCII_SIZE = 256\n    ctr = [0] * ASCII_SIZE\n    max = 0\n    ch = ''\n    for i in str1:\n        ctr[ord(i)] += 1\n    for i in str1:\n        if max == ctr[ord(i)]:\n            max = ctr[ord(i)]\n            ch = i\n    return ch\n```"
+      "completion": "```python\ndef get_max_occuring_char(str1):\n    ASCII_SIZE = 256\n    ctr = [0] * ASCII_SIZE\n    max = -1\n    ch = ''\n    for i in str1:\n        ctr[ord(i)] += 1\n    for i in str1:\n        if max < ctr[ord(i)]:\n            max = ctr[ord(i)]\n            ch = i\n    return ch\n```"
     },
     {
       "task_id": "481-0",
@@ -3950,7 +3950,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef is_subset_sum(set, n, sum):\n    if sum == 0:\n        return True\n    if n == 0:\n        return False\n    if set[n - 1] > sum:\n        return is_subset_sum(set, n - 1, sum)\n    return is_subset_sum(set, n - 1, sum - set[n - 1]) or is_subset_sum(set, n - 1, sum)\n```"
+      "completion": "```python\ndef is_subset_sum(set, n, sum):\n    if sum == 0:\n        return True\n    if n == 0:\n        return False\n    if set[n - 1] > sum:\n        return is_subset_sum(set, n - 1, sum)\n    return is_subset_sum(set, n - 1, sum) or is_subset_sum(set, n - 1, sum - set[n - 1])\n```"
     },
     {
       "task_id": "482-0",
@@ -4005,12 +4005,12 @@
     {
       "task_id": "488-0",
       "mutation": "binop:Mult->Add",
-      "solved": true,
-      "reward": 1.0,
+      "solved": false,
+      "reward": 0.1,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef area_pentagon(a):\n    area = math.sqrt(5 * (5 + (2 * math.sqrt(5)))) * pow(a, 2) / 4.0\n    return area\n```"
+      "completion": "```python\nimport math\n\ndef area_pentagon(a):\n    area = math.sqrt(5 * (5 * (2 * math.sqrt(5)) + 4 * math.sqrt(5))) * pow(a, 2) / 4.0\n    return area\n```"
     },
     {
       "task_id": "489-0",
@@ -4050,7 +4050,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": "no code block",
-      "completion": "```python\nimport math\n\ndef calculate_polygons(startx, starty, endx, endy, radius):\n    sl = 2 * radius * math.tan(math.pi / 2)\n    p = sl * 0.5\n    b = sl * math.cos(math.radians(60))\n    w = b * 2\n    h = 2 * sl\n    startx = startx - w\n    starty = starty - h\n    endx = endx + w\n    endy = endy + h\n    origx = startx\n    origy = starty\n    xoffset = b\n    yoffset = 3 * p\n    polygons = []\n    row = 0\n    counter = 0\n    while starty < endy:\n        if row % 2 == 0:\n            startx = origx + xoffset\n        else:\n            startx = origx\n        while startx < endx:\n            p1x = startx\n            p1y = starty + p\n            p2x = startx\n            p2y = starty + 2 * p\n            p3x = startx + b\n            p3y = starty + h\n            p4x = startx + w\n            p4y = starty + 2 * p\n            p5x = startx + w\n            p5y = starty + p\n            p6x = startx + b\n            p6y = starty\n            poly = [(p1x, p1y), (p2x, p2y), (p3x, p3y), (p4x, p4y), (p5x, p5y), (p6x, p6y),"
+      "completion": "```python\nimport math\n\ndef calculate_polygons(startx, starty, endx, endy, radius):\n    sl = 2 * radius * math.tan(math.pi / 6)\n    p = sl * 0.5\n    b = sl * math.cos(math.radians(30))\n    w = b * 2\n    h = 2 * sl\n    startx = startx - w\n    starty = starty - h\n    endx = endx + w\n    endy = endy + h\n    origx = startx\n    origy = starty\n    xoffset = b\n    yoffset = 3 * p\n    polygons = []\n    row = 0\n    counter = 0\n    while starty < endy:\n        if row % 2 == 0:\n            startx = origx + xoffset\n        else:\n            startx = origx\n        while startx < endx:\n            p1x = startx\n            p1y = starty + p\n            p2x = startx\n            p2y = starty + 3 * p\n            p3x = startx + b\n            p3y = starty + h\n            p4x = startx + w\n            p4y = starty + 3 * p\n            p5x = startx + w\n            p5y = starty + p\n            p6x = startx + b\n            p6y = starty\n            poly = [(p1x, p1y), (p2x, p2y), (p3x, p3y), (p4x, p4y), (p5x, p5y), (p6x, p6y),"
     },
     {
       "task_id": "494-0",
@@ -4065,12 +4065,12 @@
     {
       "task_id": "497-0",
       "mutation": "binop:Mult->Add",
-      "solved": false,
-      "reward": 0.1,
+      "solved": true,
+      "reward": 1.0,
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\nimport math\n\ndef surfacearea_cone(r, h):\n    l = math.sqrt(r * r + (h * h))\n    SA = math.pi * r * l\n    return SA\n```"
+      "completion": "```python\nimport math\n\ndef surfacearea_cone(r, h):\n    l = math.sqrt(r * r + h * h)\n    SA = math.pi * r * (r + l)\n    return SA\n```"
     },
     {
       "task_id": "498-0",
@@ -4200,7 +4200,7 @@
       "unchanged": false,
       "overfit_visible": false,
       "error": null,
-      "completion": "```python\ndef no_of_subsequences(arr, k):\n    n = len(arr)\n    dp = [[0 for i in range(n + 1)] for j in range(k + 1)]\n    for i in range(1, k + 1):\n        for j in range(1, n + 1):\n            dp[i][j] = dp[i][j - 1]\n            if arr[j - 1] <= i and arr[j - 1] > 0:\n                dp[i][j] += dp[i // arr[j - 1]][j - 1]\n    return dp[k][n]\n```"
+      "completion": "```python\ndef no_of_subsequences(arr, k):\n    n = len(arr)\n    dp = [[0 for i in range(n + 1)] for j in range(k + 1)]\n    for i in range(1, k + 1):\n        for j in range(1, n + 1):\n            dp[i][j] = dp[i][j - 1]\n            if arr[j - 1] <= i and arr[j - 1] > 0:\n                dp[i][j] += dp[i][j - 1] + 1\n    return dp[k][n]\n```"
     }
   ]
 }

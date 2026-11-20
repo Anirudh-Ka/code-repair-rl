@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "data": "/kaggle/working/repo/data/processed",
+  "pairs": "/kaggle/working/runs/pairs.jsonl",
+  "out": "/kaggle/working/runs/dpo_seed0",
+  "epochs": 2,
+  "batch_size": 1,
+  "accumulate": 8,
+  "beta": 0.1,
+  "lr": 5e-05,
+  "max_grad_norm": 1.0,
+  "lora_rank": 16,
+  "dtype": "float32",
+  "max_new_tokens": 384,
+  "evals_per_epoch": 2,
+  "eval_limit": 0,
+  "workers": 4,
+  "seed": 0
+}

@@ -11,63 +11,70 @@ verifiable reward, and RL with a reward learned from demonstrations by inverse R
 
 Qwen2.5-Coder-0.5B-Instruct with a rank-16 LoRA adapter, greedy decoding, 416
 held-out test tasks. Each trained model is the checkpoint with the best solve rate
-on the 65 validation tasks.
+on the 65 validation tasks. Multi-seed rows give the mean, then each seed.
 
-| Method | Test solve rate | Returned the bug unchanged | Passed only the visible test |
-|---|---|---|---|
-| Untrained | 29.1% | 55.3% | 8.2% |
-| Supervised fine-tuning on reference fixes (1 seed) | 67.8% | 10.1% | 3.4% |
-| GRPO with test-execution reward (3 seeds) | **65.5%** mean; 62.3, 66.6, 67.8 | 12.9% mean | 4.2% mean |
-
-**RL from the test reward alone reaches about the same solve rate as supervised
-training on the correct answers.** The supervised model is shown the reference
-fix for every training task. The RL model never sees one: it only learns whether
-its own attempts passed. Neither method beats the other here: the supervised
-score sits at the top of the range of the three RL seeds, and a single test-set
-proportion is uncertain by about +/-4.5 points.
-
-Cost is not equal. Supervised training took about 10 minutes on a T4; each GRPO
-run took 2 to 3 hours, almost all of it sampling and running tests.
-
-The two methods solve different tasks. Comparing the supervised model with the
-best RL seed, 238 tasks are solved by both, 44 only by the supervised model and
-44 only by the RL model.
-
-| Bug type | Tasks | Untrained | Supervised | GRPO (mean of 3) |
+| Method | Seeds | Test solve rate | Bug returned unchanged | Passed only the visible test |
 |---|---|---|---|---|
-| Off-by-one constant | 171 | 26% | 64% | 67% |
-| Arithmetic operator | 97 | 25% | 64% | 54% |
-| Negated condition | 62 | 48% | 81% | 82% |
-| Comparison operator | 37 | 41% | 68% | 59% |
-| Shifted index | 31 | 10% | 84% | 73% |
-| Shortened `range` | 12 | 17% | 58% | 67% |
-| Boolean operator | 6 | 33% | 50% | 28% |
+| Untrained | 1 | 29.1% | 55.3% | 8.2% |
+| Supervised fine-tuning | 3 | **71.2%** (67.8, 72.8, 72.8) | 10.3% | 3.0% |
+| DPO, verifier-ranked pairs | 1 | 45.9% | 1.4% | 7.9% |
+| GRPO, test reward | 3 | 65.5% (62.3, 66.6, 67.8) | 12.9% | 4.2% |
+
+**Supervised fine-tuning on the reference fixes is best, and RL from the test
+reward comes within about six points of it without ever seeing a correct
+answer.** The supervised model is shown the reference fix for every training
+task. The RL model only learns whether its own attempts passed. With three seeds
+each (standard deviation 2.9 points for both) the gap is suggestive, not
+established: the best RL seed equals the worst supervised seed.
+
+Cost favours supervised training too: about 10 minutes on a T4 against 2 to 3
+hours per GRPO run, almost all of it sampling and running tests.
+
+DPO is well behind both. It was trained once, on 737 pairs of a passing and a
+failing answer sampled from the untrained model, with untuned settings. Its
+validation solve rate peaked after one epoch and fell in the second, and its
+answers grew to a mean of 907 characters against about 210 for the other methods,
+so the model drifted from the task rather than converging. It stopped returning
+the bug unchanged almost entirely (1.4%) but only 29% of its solved fixes match
+the reference. Treat this row as a first attempt, not as DPO's ceiling.
+
+| Bug type | Tasks | Untrained | Supervised fine-tuning | DPO, verifier-ranked pairs | GRPO, test reward |
+|---|---|---|---|---|---|
+| Off-by-one constant | 171 | 26% | 69% | 43% | 67% |
+| Arithmetic operator | 97 | 25% | 66% | 49% | 54% |
+| Negated condition | 62 | 48% | 82% | 44% | 82% |
+| Comparison operator | 37 | 41% | 65% | 51% | 59% |
+| Shifted index | 31 | 10% | 88% | 52% | 73% |
+| Shortened `range` | 12 | 17% | 75% | 33% | 67% |
+| Boolean operator | 6 | 33% | 44% | 50% | 28% |
 
 What the untrained model mostly does wrong is hand the buggy program back
-untouched. Both methods remove most of that.
+untouched. Every method removes most of that. GRPO matches supervised training on
+off-by-one constants and negated conditions and trails it most on arithmetic
+operators and shifted indices.
 
 Limits of these results:
 
-- **Few seeds.** Three for GRPO (standard deviation 2.9 points), one for
-  supervised fine-tuning.
+- **Few seeds.** Three each for supervised fine-tuning and GRPO, one for DPO.
 - **Small validation set.** Checkpoints were chosen on 65 tasks, where solve rates
   move by several points between evaluations. The test set played no part in
   selection.
-- **"Solved" means the tests pass.** Each task has three tests. Of the fixes
-  counted as solved, 79% of GRPO's (643 of 818 across seeds) and 95% of the
-  supervised model's (269 of 282) are identical to the reference after
-  formatting. The rest pass by a different route and were not checked by hand.
-- **One RL seed drifted to longer answers.** Seed 0 learned to append comments or
-  the example test after its fix (mean answer 393 characters against 215
-  untrained). Seeds 1 and 2 did not (about 207). Nothing in the reward
-  discourages the extra text.
-- **Learning rate was not tuned.** GRPO used 1e-4 throughout. A 5e-5 run stopped at
-  step 55 of 200 when it ran out of GPU memory and was not repeated.
-- **Minibatch size differs between seeds.** Seed 0 used minibatches of 4 and seeds
-  1 and 2 used 2. Gradients are accumulated over the full batch either way, so the
-  update is the same up to floating-point rounding.
+- **"Solved" means the tests pass.** Each task has three tests. The share of
+  solved fixes identical to the reference after formatting is 96% for supervised
+  fine-tuning, 79% for GRPO and 29% for DPO. The rest pass by a different route
+  and were not checked by hand.
+- **One RL seed drifted to longer answers.** GRPO seed 0 learned to append comments
+  or the example test after its fix (mean answer 393 characters). Seeds 1 and 2
+  did not (about 207). Nothing in the reward discourages the extra text.
+- **Hyperparameters were not tuned** for any method. GRPO and supervised training
+  used learning rate 1e-4; a GRPO run at 5e-5 stopped at step 55 of 200 when it ran
+  out of GPU memory and was not repeated. DPO used 5e-5 and beta 0.1.
+- **Minibatch size differs between GRPO seeds.** Seed 0 used minibatches of 4 and
+  seeds 1 and 2 used 2. Gradients are accumulated over the full batch either way,
+  so the update is the same up to floating-point rounding.
 
-Raw outputs, per-task records and training logs are in `results/`.
+Raw outputs, per-task records and training logs are in `results/`. The tables
+above are produced by `python -I scripts/summarise_results.py`.
 
 ## Status
 
@@ -76,9 +83,9 @@ Raw outputs, per-task records and training logs are in `results/`.
 | Bug-injection tool, sandboxed test runner, environment and reward | Built and unit-tested |
 | Dataset (1,241 repair tasks from MBPP) | Built, committed in `data/processed/` |
 | GRPO loss and advantages | Built and unit-tested, including a toy task the policy must learn |
-| GRPO training and evaluation | Three full runs on a Kaggle T4 (above) |
-| Supervised fine-tuning baseline | One full run (above); two more seeds running |
-| DPO baseline on verifier-ranked pairs | First full run in progress |
+| GRPO training and evaluation | Three seeds run (above) |
+| Supervised fine-tuning baseline | Three seeds run (above) |
+| DPO baseline on verifier-ranked pairs | One untuned run (above) |
 | Reward learned by inverse RL | Not started |
 
 ## The environment
@@ -172,6 +179,7 @@ scripts/
   train_sft.py       supervised baseline on reference fixes
   make_pairs.py      sample fixes and pair passing with failing ones
   train_dpo.py       preference-optimisation baseline on those pairs
+  summarise_results.py   rebuild the results tables from results/
   eval_model.py      solve rate overall and per bug type
 kaggle/              driver and upload script for running on Kaggle GPUs
 results/             outputs of completed runs

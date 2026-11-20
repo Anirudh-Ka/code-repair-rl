@@ -1,0 +1,9 @@
+{"epoch": 0, "eval": {"n": 65, "solve_rate": 0.26153846153846155, "mean_reward": 0.33384615384615385, "format_rate": 1.0, "parse_rate": 1.0, "unchanged_rate": 0.5846153846153846, "overfit_visible_rate": 0.046153846153846156}}
+{"epoch": 1, "loss": 0.019112893025617507, "seconds": 177.5}
+{"epoch": 1, "eval": {"n": 65, "solve_rate": 0.7230769230769231, "mean_reward": 0.7492307692307693, "format_rate": 1.0, "parse_rate": 0.9846153846153847, "unchanged_rate": 0.07692307692307693, "overfit_visible_rate": 0.015384615384615385}}
+{"epoch": 1, "saved": "best", "solve_rate": 0.7230769230769231}
+{"epoch": 2, "loss": 0.0035420651732884405, "seconds": 178.2}
+{"epoch": 2, "eval": {"n": 65, "solve_rate": 0.8307692307692308, "mean_reward": 0.8461538461538461, "format_rate": 1.0, "parse_rate": 0.9846153846153847, "unchanged_rate": 0.03076923076923077, "overfit_visible_rate": 0.0}}
+{"epoch": 2, "saved": "best", "solve_rate": 0.8307692307692308}
+{"epoch": 3, "loss": 0.0012547891108110171, "seconds": 177.4}
+{"epoch": 3, "eval": {"n": 65, "solve_rate": 0.7846153846153846, "mean_reward": 0.8046153846153846, "format_rate": 1.0, "parse_rate": 0.9846153846153847, "unchanged_rate": 0.03076923076923077, "overfit_visible_rate": 0.015384615384615385}}
