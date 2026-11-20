@@ -86,7 +86,7 @@ above are produced by `python -I scripts/summarise_results.py`.
 | GRPO training and evaluation | Three seeds run (above) |
 | Supervised fine-tuning baseline | Three seeds run (above) |
 | DPO baseline on verifier-ranked pairs | One untuned run (above) |
-| Reward learned by inverse RL | Not started |
+| Reward learned by inverse RL | Written and unit-tested; first training runs in progress |
 
 ## The environment
 
@@ -172,6 +172,7 @@ src/repair_rl/
   env.py        prompt, answer parsing, reward, metrics
   grpo.py       GRPO advantages and clipped loss (plain PyTorch)
   dpo.py        DPO loss (plain PyTorch)
+  irl.py        answer features and the MaxEnt IRL reward
   modeling.py   Hugging Face model loading, sampling, log-probabilities
 scripts/
   build_dataset.py   MBPP -> repair tasks
@@ -179,6 +180,8 @@ scripts/
   train_sft.py       supervised baseline on reference fixes
   make_pairs.py      sample fixes and pair passing with failing ones
   train_dpo.py       preference-optimisation baseline on those pairs
+  sample_answers.py  sample answers and record their features
+  fit_irl.py         fit the IRL reward from reference fixes and sampled answers
   summarise_results.py   rebuild the results tables from results/
   eval_model.py      solve rate overall and per bug type
 kaggle/              driver and upload script for running on Kaggle GPUs

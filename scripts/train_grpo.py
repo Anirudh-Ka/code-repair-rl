@@ -14,6 +14,7 @@ import json
 import random
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import torch
@@ -21,6 +22,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from repair_rl.env import score_batch, summarise  # noqa: E402
+from repair_rl.irl import RewardModel, features  # noqa: E402
 from repair_rl.grpo import group_advantages, grpo_loss  # noqa: E402
 from repair_rl.modeling import (  # noqa: E402
     completion_logprobs, evaluate_policy, load_policy, render_prompts, sample,
@@ -50,6 +52,8 @@ def main() -> None:
     p.add_argument("--eval-limit", type=int, default=0, help="0 = the whole validation split")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--reward-model", type=Path, default=None,
+                   help="train on a learned reward (scripts/fit_irl.py) instead of the tests")
     args = p.parse_args()
 
     random.seed(args.seed)
@@ -83,6 +87,7 @@ def main() -> None:
         record({"step": step, "eval": metrics})
         return metrics["solve_rate"]
 
+    learned = RewardModel.load(args.reward_model) if args.reward_model else None
     best = validate(0)  # the untrained model: the number every later one is compared to
 
     for step in range(1, args.steps + 1):
@@ -105,7 +110,14 @@ def main() -> None:
         outcomes = score_batch(repeated, texts, workers=args.workers)
 
         device = rollouts[0].sequences.device
-        rewards = torch.tensor([o.reward for o in outcomes], device=device)
+        if learned is None:
+            values = [o.reward for o in outcomes]
+        else:
+            # The learned reward replaces the tests. `outcomes` is still computed
+            # above, but only so the log shows the true solve rate.
+            with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                values = [learned.reward(phi) for phi in pool.map(features, repeated, texts)]
+        rewards = torch.tensor(values, device=device, dtype=torch.float32)
         advantages = group_advantages(rewards.view(len(batch), args.group_size)).view(-1)
 
         # One work item per minibatch: (rollout, rows within it, their advantages).
@@ -120,6 +132,8 @@ def main() -> None:
             work += [(rollout, chunk, adv[chunk]) for chunk in rows.split(args.minibatch) if len(chunk)]
         informative = sum(len(chunk) for _, chunk, _ in work)
         row = {"step": step, "rollout": summarise(outcomes), "informative": informative}
+        if learned is not None:
+            row["mean_learned_reward"] = sum(values) / len(values)
 
         if work:
             with torch.no_grad():
@@ -150,7 +164,10 @@ def main() -> None:
 
         if step % args.eval_every == 0 or step == args.steps:
             solve_rate = validate(step)
-            if solve_rate > best:
+            # Picking a checkpoint by validation tests would leak the verifier into
+            # a run that is meant to learn without it, so a learned-reward run keeps
+            # only its final adapter.
+            if learned is None and solve_rate > best:
                 best = solve_rate
                 model.save_pretrained(args.out / "best")
                 record({"step": step, "saved": "best", "solve_rate": best})

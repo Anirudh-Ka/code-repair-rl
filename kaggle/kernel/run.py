@@ -15,18 +15,22 @@ import threading
 MODEL = "Qwen/Qwen2.5-Coder-0.5B-Instruct"
 # One training run per entry: name -> (script, arguments). With two GPUs the
 # runs are dealt out across them in order.
-SFT = ["--epochs", "3", "--lr", "1e-4", "--workers", "4"]
-PAIRS = "/kaggle/working/runs/pairs.jsonl"
+RUNS_DIR = "/kaggle/working/runs"
+REWARD = f"{RUNS_DIR}/irl_reward.json"
+GRPO = ["--steps", "200", "--prompts-per-step", "8", "--group-size", "8", "--lr", "1e-4",
+        "--minibatch", "2", "--gen-batch", "32", "--eval-every", "20", "--workers", "4"]
 RUNS = {
-    "dpo_seed0": ("train_dpo.py", ["--pairs", PAIRS, "--workers", "4", "--seed", "0"]),
-    "sft_seed1": ("train_sft.py", SFT + ["--seed", "1"]),
-    "sft_seed2": ("train_sft.py", SFT + ["--seed", "2"]),
+    "grpo_irl_seed0": ("train_grpo.py", GRPO + ["--reward-model", REWARD, "--seed", "0"]),
+    "grpo_irl_seed1": ("train_grpo.py", GRPO + ["--reward-model", REWARD, "--seed", "1"]),
 }
-# Jobs that must finish before a run starts: run name -> (tag, script, arguments).
-BEFORE = {
-    "dpo_seed0": ("make_pairs", "make_pairs.py",
-                  ["--data", "data/processed", "--out", PAIRS, "--workers", "4"]),
-}
+# Jobs that run first, in order, on one GPU: (tag, script, arguments).
+PREPARE = [
+    ("sample_answers", "sample_answers.py",
+     ["--model", "Qwen/Qwen2.5-Coder-0.5B-Instruct", "--data", "data/processed",
+      "--out", f"{RUNS_DIR}/samples.jsonl", "--workers", "4"]),
+    ("fit_irl", "fit_irl.py",
+     ["--data", "data/processed", "--samples", f"{RUNS_DIR}/samples.jsonl", "--out", REWARD]),
+]
 EVAL_BASE = False  # the untrained model's test score is already in results/kaggle_v1
 
 W = "/kaggle/working"
@@ -86,10 +90,6 @@ def evaluate(tag, gpu, adapter=None):
 
 def train_and_test(name, script, extra, gpu):
     out = os.path.join(runs, name)
-    if name in BEFORE:
-        tag, pre_script, pre_args = BEFORE[name]
-        if not run(tag, gpu, pre_script, ["--model", MODEL] + pre_args):
-            return
     ok = run(f"train_{name}", gpu, script,
              ["--model", MODEL, "--data", os.path.join(repo, "data/processed"),
               "--out", out] + extra)
@@ -106,6 +106,10 @@ def lane(gpu, jobs):
     for job in jobs:
         job(gpu)
 
+
+for tag, script, extra in PREPARE:
+    if not run(tag, 0, script, extra):
+        sys.exit(f"failed: {tag}")
 
 lanes = [[] for _ in range(gpus)]
 if EVAL_BASE:
