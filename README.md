@@ -54,7 +54,7 @@ Limits of these results:
   move by several points between evaluations. The test set played no part in
   selection.
 - **"Solved" means the tests pass.** Each task has three tests. Of the fixes
-  counted as solved, 78% of GRPO's (643 of 818 across seeds) and 95% of the
+  counted as solved, 79% of GRPO's (643 of 818 across seeds) and 95% of the
   supervised model's (269 of 282) are identical to the reference after
   formatting. The rest pass by a different route and were not checked by hand.
 - **One RL seed drifted to longer answers.** Seed 0 learned to append comments or
