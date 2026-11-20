@@ -1,0 +1,17 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "data": "/kaggle/working/repo/data/processed",
+  "out": "/kaggle/working/runs/sft_seed0",
+  "epochs": 3,
+  "batch_size": 2,
+  "accumulate": 2,
+  "lr": 0.0001,
+  "max_grad_norm": 1.0,
+  "lora_rank": 16,
+  "dtype": "float32",
+  "max_new_tokens": 384,
+  "limit": 0,
+  "eval_limit": 0,
+  "workers": 4,
+  "seed": 0
+}

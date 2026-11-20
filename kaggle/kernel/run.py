@@ -15,12 +15,17 @@ import threading
 MODEL = "Qwen/Qwen2.5-Coder-0.5B-Instruct"
 # One training run per entry: name -> (script, arguments). With two GPUs the
 # runs are dealt out across them in order.
-GRPO = ["--steps", "200", "--prompts-per-step", "8", "--group-size", "8", "--lr", "1e-4",
-        "--minibatch", "2", "--gen-batch", "32", "--eval-every", "20", "--workers", "4"]
+SFT = ["--epochs", "3", "--lr", "1e-4", "--workers", "4"]
+PAIRS = "/kaggle/working/runs/pairs.jsonl"
 RUNS = {
-    "sft_seed0": ("train_sft.py", ["--epochs", "3", "--lr", "1e-4", "--workers", "4", "--seed", "0"]),
-    "grpo_seed1": ("train_grpo.py", GRPO + ["--seed", "1"]),
-    "grpo_seed2": ("train_grpo.py", GRPO + ["--seed", "2"]),
+    "dpo_seed0": ("train_dpo.py", ["--pairs", PAIRS, "--workers", "4", "--seed", "0"]),
+    "sft_seed1": ("train_sft.py", SFT + ["--seed", "1"]),
+    "sft_seed2": ("train_sft.py", SFT + ["--seed", "2"]),
+}
+# Jobs that must finish before a run starts: run name -> (tag, script, arguments).
+BEFORE = {
+    "dpo_seed0": ("make_pairs", "make_pairs.py",
+                  ["--data", "data/processed", "--out", PAIRS, "--workers", "4"]),
 }
 EVAL_BASE = False  # the untrained model's test score is already in results/kaggle_v1
 
@@ -81,6 +86,10 @@ def evaluate(tag, gpu, adapter=None):
 
 def train_and_test(name, script, extra, gpu):
     out = os.path.join(runs, name)
+    if name in BEFORE:
+        tag, pre_script, pre_args = BEFORE[name]
+        if not run(tag, gpu, pre_script, ["--model", MODEL] + pre_args):
+            return
     ok = run(f"train_{name}", gpu, script,
              ["--model", MODEL, "--data", os.path.join(repo, "data/processed"),
               "--out", out] + extra)
@@ -101,8 +110,9 @@ def lane(gpu, jobs):
 lanes = [[] for _ in range(gpus)]
 if EVAL_BASE:
     lanes[-1].append(lambda gpu: evaluate("test_base", gpu))
-for i, (name, (script, extra)) in enumerate(RUNS.items()):
-    lanes[i % gpus].append(
+for name, (script, extra) in RUNS.items():
+    # Each run joins the lane with the fewest jobs queued so far.
+    min(lanes, key=len).append(
         lambda gpu, name=name, script=script, extra=extra: train_and_test(name, script, extra, gpu)
     )
 

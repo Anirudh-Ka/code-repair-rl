@@ -9,47 +9,65 @@ verifiable reward, and RL with a reward learned from demonstrations by inverse R
 
 ## Results so far
 
-Qwen2.5-Coder-0.5B-Instruct with a rank-16 LoRA adapter, 200 GRPO steps (8 prompts
-x 8 samples per step), greedy decoding, 416 held-out test tasks:
+Qwen2.5-Coder-0.5B-Instruct with a rank-16 LoRA adapter, greedy decoding, 416
+held-out test tasks. Each trained model is the checkpoint with the best solve rate
+on the 65 validation tasks.
 
-| Model | Test solve rate | Returned the bug unchanged | Passed only the visible test |
+| Method | Test solve rate | Returned the bug unchanged | Passed only the visible test |
 |---|---|---|---|
-| Untrained | 29.1% (121/416) | 55.3% | 8.2% |
-| GRPO, learning rate 1e-4 | **62.3%** (259/416) | 15.6% | 4.1% |
+| Untrained | 29.1% | 55.3% | 8.2% |
+| Supervised fine-tuning on reference fixes (1 seed) | 67.8% | 10.1% | 3.4% |
+| GRPO with test-execution reward (3 seeds) | **65.5%** mean; 62.3, 66.6, 67.8 | 12.9% mean | 4.2% mean |
 
-Training fixed 157 tasks the untrained model failed and broke 19 it had solved. The
-95% intervals are about +/-4.5 points on each rate.
+**RL from the test reward alone reaches about the same solve rate as supervised
+training on the correct answers.** The supervised model is shown the reference
+fix for every training task. The RL model never sees one: it only learns whether
+its own attempts passed. Neither method beats the other here: the supervised
+score sits at the top of the range of the three RL seeds, and a single test-set
+proportion is uncertain by about +/-4.5 points.
 
-| Bug type | Tasks | Untrained | GRPO |
-|---|---|---|---|
-| Off-by-one constant | 171 | 26% | 65% |
-| Arithmetic operator | 97 | 25% | 43% |
-| Negated condition | 62 | 48% | 84% |
-| Comparison operator | 37 | 41% | 59% |
-| Shifted index | 31 | 10% | 77% |
-| Shortened `range` | 12 | 17% | 58% |
-| Boolean operator | 6 | 33% | 17% |
+Cost is not equal. Supervised training took about 10 minutes on a T4; each GRPO
+run took 2 to 3 hours, almost all of it sampling and running tests.
 
-What the untrained model mostly does wrong is hand the buggy program back untouched.
-RL removes most of that. The largest remaining failure is editing the wrong thing
-(80 of 157 failures), and swapped arithmetic operators improve least.
+The two methods solve different tasks. Comparing the supervised model with the
+best RL seed, 238 tasks are solved by both, 44 only by the supervised model and
+44 only by the RL model.
 
-Limits of this result:
+| Bug type | Tasks | Untrained | Supervised | GRPO (mean of 3) |
+|---|---|---|---|---|
+| Off-by-one constant | 171 | 26% | 64% | 67% |
+| Arithmetic operator | 97 | 25% | 64% | 54% |
+| Negated condition | 62 | 48% | 81% | 82% |
+| Comparison operator | 37 | 41% | 68% | 59% |
+| Shifted index | 31 | 10% | 84% | 73% |
+| Shortened `range` | 12 | 17% | 58% | 67% |
+| Boolean operator | 6 | 33% | 50% | 28% |
 
-- **One seed.** There is no run-to-run variance estimate yet.
-- **One learning rate finished.** The 5e-5 run ran out of GPU memory at step 55 of
-  200 (validation solve rate 75% at step 40). The cause is fixed in the code, but
-  that run has not been repeated.
-- **Small validation set.** The checkpoint was chosen on 65 validation tasks, where
-  the solve rate went from 26% to 80%. The test set played no part in selection.
-- **"Solved" means the tests pass.** Each task has three tests. 184 of the 259
-  solved fixes are identical to the reference solution after formatting; the rest
-  pass by a different route and were not checked by hand.
-- **Answers got longer.** Mean answer length rose from 215 to 393 characters,
-  because the trained model often appends comments or the example test after its
-  fix. Nothing in the reward discourages that.
+What the untrained model mostly does wrong is hand the buggy program back
+untouched. Both methods remove most of that.
 
-Raw outputs, per-task records and training logs are in `results/kaggle_v1/`.
+Limits of these results:
+
+- **Few seeds.** Three for GRPO (standard deviation 2.9 points), one for
+  supervised fine-tuning.
+- **Small validation set.** Checkpoints were chosen on 65 tasks, where solve rates
+  move by several points between evaluations. The test set played no part in
+  selection.
+- **"Solved" means the tests pass.** Each task has three tests. Of the fixes
+  counted as solved, 78% of GRPO's (643 of 818 across seeds) and 95% of the
+  supervised model's (269 of 282) are identical to the reference after
+  formatting. The rest pass by a different route and were not checked by hand.
+- **One RL seed drifted to longer answers.** Seed 0 learned to append comments or
+  the example test after its fix (mean answer 393 characters against 215
+  untrained). Seeds 1 and 2 did not (about 207). Nothing in the reward
+  discourages the extra text.
+- **Learning rate was not tuned.** GRPO used 1e-4 throughout. A 5e-5 run stopped at
+  step 55 of 200 when it ran out of GPU memory and was not repeated.
+- **Minibatch size differs between seeds.** Seed 0 used minibatches of 4 and seeds
+  1 and 2 used 2. Gradients are accumulated over the full batch either way, so the
+  update is the same up to floating-point rounding.
+
+Raw outputs, per-task records and training logs are in `results/`.
 
 ## Status
 
@@ -58,10 +76,9 @@ Raw outputs, per-task records and training logs are in `results/kaggle_v1/`.
 | Bug-injection tool, sandboxed test runner, environment and reward | Built and unit-tested |
 | Dataset (1,241 repair tasks from MBPP) | Built, committed in `data/processed/` |
 | GRPO loss and advantages | Built and unit-tested, including a toy task the policy must learn |
-| GRPO training and evaluation | One full run on a Kaggle T4 (above) |
-| Repeat seeds | Running |
-| Supervised fine-tuning baseline | Written and smoke-tested; first full run in progress |
-| DPO baseline on verifier-ranked pairs | Written and smoke-tested, not yet run in full |
+| GRPO training and evaluation | Three full runs on a Kaggle T4 (above) |
+| Supervised fine-tuning baseline | One full run (above); two more seeds running |
+| DPO baseline on verifier-ranked pairs | First full run in progress |
 | Reward learned by inverse RL | Not started |
 
 ## The environment
