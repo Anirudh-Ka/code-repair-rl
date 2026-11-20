@@ -272,5 +272,71 @@ class DpoTests(unittest.TestCase):
         self.assertLess(large.item(), small.item())
 
 
+class IrlTests(unittest.TestCase):
+    def test_features_use_only_visible_information(self):
+        from repair_rl.irl import FEATURES, features
+        phi = dict(zip(FEATURES, features(TASK, fenced(REFERENCE))))
+        self.assertEqual(phi["valid_program"], 1.0)
+        self.assertEqual(phi["unchanged"], 0.0)
+        self.assertEqual(phi["visible_pass"], 1.0)
+        self.assertEqual(phi["one_line_edit"], 1.0)
+        self.assertEqual(phi["extra_text"], 0.0)
+
+        # Replacing the hidden tests and the reference must not change any feature.
+        import dataclasses
+        blind = dataclasses.replace(
+            TASK, reference_code="def count_below(xs, limit):\n    return 0",
+            tests=TESTS[:1] + ["assert False", "assert False"],
+        )
+        self.assertEqual(features(blind, fenced(REFERENCE)), features(TASK, fenced(REFERENCE)))
+
+    def test_features_of_bad_answers(self):
+        from repair_rl.irl import FEATURES, features
+        copied = dict(zip(FEATURES, features(TASK, fenced(BUGGY))))
+        self.assertEqual((copied["unchanged"], copied["visible_pass"]), (1.0, 0.0))
+        self.assertEqual(copied["changed_lines"], 0.0)
+
+        none = dict(zip(FEATURES, features(TASK, "I think the bug is on line 4.")))
+        self.assertEqual((none["has_code_block"], none["valid_program"]), (0.0, 0.0))
+        self.assertGreater(none["extra_text"], 0.0)
+
+        chatty = dict(zip(FEATURES, features(TASK, fenced(REFERENCE) + "\nThis fixes it!")))
+        self.assertGreater(chatty["extra_text"], 0.0)
+
+        rewrite = "def count_below(xs, limit):\n    return len([x for x in xs if x < limit])"
+        big = dict(zip(FEATURES, features(TASK, fenced(rewrite))))
+        self.assertEqual((big["visible_pass"], big["one_line_edit"]), (1.0, 0.0))
+
+    def test_maxent_recovers_the_reward_direction(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch not installed")
+        from repair_rl.irl import FEATURES, fit_maxent
+        torch.manual_seed(0)
+        d = len(FEATURES)
+        true_w = torch.tensor([2.0, -1.0, 0.5, 0.0, 1.5, -2.0, 0.0, 1.0], dtype=torch.float64)
+        expert, candidates = [], []
+        for _ in range(400):
+            pool = torch.randn(9, d, dtype=torch.float64)
+            # A soft-optimal expert: picks from the pool with probability exp(w . phi).
+            pick = torch.distributions.Categorical(logits=pool @ true_w).sample().item()
+            expert.append(pool[pick].tolist())
+            candidates.append([row.tolist() for j, row in enumerate(pool) if j != pick])
+        model = fit_maxent(expert, candidates, l2=0.01, steps=1500)
+        w = torch.tensor(model.weights, dtype=torch.float64)
+        cosine = (w @ true_w) / (w.norm() * true_w.norm())
+        self.assertGreater(cosine.item(), 0.95)
+
+    def test_reward_model_round_trip(self):
+        import tempfile
+        from repair_rl.irl import FEATURES, RewardModel
+        model = RewardModel(list(FEATURES), [0.0] * 8, [1.0] * 8, [1.0] * 8)
+        self.assertEqual(model.reward([1.0] * 8), 8.0)
+        with tempfile.TemporaryDirectory() as d:
+            model.save(Path(d) / "r.json")
+            self.assertEqual(RewardModel.load(Path(d) / "r.json"), model)
+
+
 if __name__ == "__main__":
     unittest.main()
