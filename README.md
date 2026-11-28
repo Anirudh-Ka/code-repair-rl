@@ -269,3 +269,9 @@ results/             outputs of completed runs
 The tasks are derived from [MBPP](https://github.com/google-research/google-research/tree/master/mbpp)
 (Austin et al., 2021), released under CC BY 4.0. The programs in `data/processed/`
 are modified from the originals by formatting normalisation and bug injection.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The tasks in
+`data/processed/` are derived from MBPP and remain under CC BY 4.0, as described
+above.
